@@ -5,6 +5,11 @@ Installable as a PWA, works offline, and runs entirely client-side.
 
 ## What's in it
 
+> **Dec 1, 2026 — answer-cue fix.** `/drill` no longer leaks the answer: correct options were
+> mostly A (none were D) and usually the longest. Answer positions are now balanced per section, and
+> 188 option texts were evened out (correct answers trimmed, distractors given the same detail without
+> changing what makes them wrong). Answer keys, explanations and sources are unchanged.
+
 > **Nov 16, 2026 — final sprint to the Dec 5 exam (1:00 PM CT).** `/plan` now runs six date-based
 > phases (Nov 16 – Dec 5): P1 logs + consoles, P2 Dispatcher + clientlibs, P3 HTL/Sling Models/OSGi/servlets
 > (light over Thanksgiving), P4 workflows/templates/CF-XF/replication/queries, P5 S1/S3/S4 refresh + timed

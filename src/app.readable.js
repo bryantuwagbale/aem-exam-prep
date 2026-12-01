@@ -9673,2317 +9673,2317 @@ GET /graphql/execute.json/myproject/getArticleBySlug;slug=foo`,
       { id: "cfm", label: "CFM in code", qIds: ["q19"] },
     ],
     As = [
+  {
+    "id": "q1",
+    "section": "S2",
+    "type": "single",
+    "stem": "A proxy component at /apps/myproject/components/teaser has sling:resourceSuperType pointing to /libs/core/wcm/components/teaser/v2/teaser. There is no teaser.html anywhere under /apps. A request arrives for the resource with selector \"compact\" and extension html. Under /libs, both teaser.html and teaser.compact.html exist.",
+    "q": "Which script renders?",
+    "options": [
       {
-        "id": "q1",
-        "section": "S2",
-        "type": "single",
-        "stem": "A proxy component at /apps/myproject/components/teaser has sling:resourceSuperType pointing to /libs/core/wcm/components/teaser/v2/teaser. There is no teaser.html anywhere under /apps. A request arrives for the resource with selector \"compact\" and extension html. Under /libs, both teaser.html and teaser.compact.html exist.",
-        "q": "Which script renders?",
-        "options": [
-          {
-            "id": "a",
-            "text": "/apps/.../teaser.html"
-          },
-          {
-            "id": "b",
-            "text": "/libs/.../teaser.compact.html"
-          },
-          {
-            "id": "c",
-            "text": "/libs/.../teaser.html"
-          },
-          {
-            "id": "d",
-            "text": "404 — no matching script"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "Basically: if your component has no scripts of its own and just points to a core component, which of the parent's scripts actually gets used when the URL adds an extra \"flavor\" tag (selector)?",
-        "explain": "With no /apps override at all, resolution falls through to /libs via the super type chain, and within /libs the selector-specific script (teaser.compact.html) beats the generic one. (a) doesn't exist. (c) ignores the selector. (d) is wrong because a selector script does exist.",
-        "audit": {
-          "ver": "verified",
-          "note": "Sling ranks scripts that match more selectors higher. With no /apps script at all, both candidates sit under /libs, so the selector script wins.",
-          "src": [
-            {
-              "t": "Apache Sling: URL to Script Resolution",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/the-sling-engine/url-to-script-resolution.html"
-            }
-          ]
-        },
-        "why": {
-          "a": "There's no teaser.html under /apps at all, so this script doesn't exist.",
-          "c": "It exists, but it ignores the 'compact' selector. Sling prefers the script that matches more selectors.",
-          "d": "A matching script does exist: teaser.compact.html under /libs, reached through the supertype."
-        }
+        "id": "a",
+        "text": "/apps/.../teaser.html"
       },
       {
-        "id": "q2",
-        "section": "S2",
-        "type": "single",
-        "stem": "Both /apps/myproject/components/list/list.html and /libs/foundation/components/list/list.html exist for the same resource type, with /apps overlaying /libs.",
-        "q": "What happens to the /libs script at render time?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Both scripts run and their output is merged"
-          },
-          {
-            "id": "b",
-            "text": "Only /apps renders; /libs is fully shadowed"
-          },
-          {
-            "id": "c",
-            "text": "AEM alternates between them per request"
-          },
-          {
-            "id": "d",
-            "text": "The one with the later file-system timestamp wins"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "If you have your own version of a script and AEM's built-in one exists too, does AEM run both and blend the output, or does yours just take over completely?",
-        "explain": "Script-level resolution is shadowing, not merging — first match under the search path (/apps before /libs) wins outright and the other script never executes. This is distinct from dialog inheritance via the Sling Resource Merger, which does merge.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Sling Resource Merger",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/sling-resource-merger"
-            },
-            {
-              "t": "Apache Sling: URL to Script Resolution",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/the-sling-engine/url-to-script-resolution.html"
-            }
-          ]
-        },
-        "why": {
-          "a": "Scripts don't merge. Merging is what the Sling Resource Merger does for dialogs, not script resolution.",
-          "c": "Resolution is deterministic: /apps comes before /libs in the search path on every request.",
-          "d": "Timestamps play no part. The search path order (/apps first) decides."
-        }
+        "id": "b",
+        "text": "404 — no matching script"
       },
       {
-        "id": "q3",
-        "section": "S2",
-        "type": "single",
-        "stem": "An HTL component reads a request parameter and must output it inside an href attribute.",
-        "q": "Which HTL display context is correct?",
-        "options": [
-          {
-            "id": "a",
-            "text": "text"
-          },
-          {
-            "id": "b",
-            "text": "html"
-          },
-          {
-            "id": "c",
-            "text": "uri"
-          },
-          {
-            "id": "d",
-            "text": "attribute"
-          }
-        ],
-        "correct": [
-          "c"
-        ],
-        "plain": "You're printing a web address inside an <a href=...> tag — which \"safety mode\" should HTL use so the link doesn't break or become an injection risk?",
-        "explain": "uri validates the URI and outputs nothing if validation fails, and HTL applies it to href and src automatically unless you set another context. text escapes but doesn't validate a URL. html and attribute are for other places.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation tightened to the spec's wording.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "a": "text escapes the value but doesn't validate it as a URL.",
-          "b": "html is for markup output, not a link target.",
-          "d": "attribute is for general attribute values; href gets the uri context, which validates the URL."
-        }
+        "id": "c",
+        "text": "/libs/.../teaser.compact.html"
       },
       {
-        "id": "q4",
-        "section": "S2",
-        "type": "single",
-        "stem": "A developer wants a Sling Model field to be populated only when present, with no exception thrown if it's missing, and this should apply to every field in the class by default.",
-        "q": "Where is this declared?",
-        "options": [
-          {
-            "id": "a",
-            "text": "On each field individually with @Optional"
-          },
-          {
-            "id": "b",
-            "text": "In the class-level @Model annotation's defaultInjectionStrategy"
-          },
-          {
-            "id": "c",
-            "text": "In the OSGi config for the Sling Models bundle"
-          },
-          {
-            "id": "d",
-            "text": "It cannot be set at the class level"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "How do you tell a whole class of Java fields \"it's fine if some of these are missing, don't throw an error\" instead of doing it one field at a time?",
-        "explain": "@Model(defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL) sets the default for every field. A field that must still be present opts back in with @Required or injectionStrategy = REQUIRED. There's no OSGi switch for this, and @Optional is per field.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation fixed: it named a non-existent @Injected annotation.",
-          "src": [
-            {
-              "t": "WKND tutorial: Custom Component (Adobe)",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/custom-component"
-            },
-            {
-              "t": "Apache Sling Models",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-            },
-            {
-              "t": "Sling Models @ValueMapValue javadoc",
-              "u": "https://sling.apache.org/apidocs/sling14/org/apache/sling/models/annotations/injectorspecific/ValueMapValue.html"
-            }
-          ]
-        },
-        "why": {
-          "a": "That works, but it's per field. The question asks for one class-wide default.",
-          "c": "There's no Sling Models OSGi switch for this; it's set in code on @Model.",
-          "d": "It can: defaultInjectionStrategy on @Model is exactly the class-level setting."
-        }
-      },
-      {
-        "id": "q5",
-        "section": "S2",
-        "type": "single",
-        "stem": "A retailer needs the same \"how it's made\" story reused across the US site, a partner microsite, and a native app, with layout/branding differing per placement but the underlying content staying in sync.",
-        "q": "Which AEM feature fits best?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Live Copy (MSM)"
-          },
-          {
-            "id": "b",
-            "text": "Content Fragment"
-          },
-          {
-            "id": "c",
-            "text": "Experience Fragment"
-          },
-          {
-            "id": "d",
-            "text": "Client Library"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You need the same content story reused across different sites/apps but wearing different clothes each time (layout differs per placement) — which building block is made for that?",
-        "explain": "Adobe defines Content Fragments as presentation-agnostic: the channel owns the layout and design, so each placement styles the same content its own way while the content stays in one place. Experience Fragments carry content and layout and are used 'as is'. Live Copy syncs pages and sites, and a clientlib is CSS/JS.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer changed from Experience Fragment to Content Fragment.",
-          "src": [
-            {
-              "t": "Content Fragments and Experience Fragments",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/sites/content-fragments/understand-content-fragments-and-experience-fragments"
-            }
-          ]
-        },
-        "why": {
-          "a": "Live Copy syncs pages and site structure from a blueprint, not reusable cross-channel content.",
-          "c": "Experience Fragments carry content and layout and are used 'as is'. The stem needs layout to differ per placement.",
-          "d": "A clientlib is CSS/JS, not content."
-        }
-      },
-      {
-        "id": "q6",
-        "section": "S2",
-        "type": "single",
-        "stem": "A developer needs to enable a custom component for authoring within a specific page template, without affecting other templates that share the same components.",
-        "q": "Where does this get configured?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The component's cq:componentGroup property"
-          },
-          {
-            "id": "b",
-            "text": "The Layout Container policy for that specific template"
-          },
-          {
-            "id": "c",
-            "text": "The dispatcher farm config"
-          },
-          {
-            "id": "d",
-            "text": "The component's dialog.xml"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You want a custom component to show up as an option on only one specific page template, not every template that could use it — where do you flip that switch?",
-        "explain": "Component availability per-template is controlled through the Layout Container's policy (Allowed Components) on that template — this is template-scoped. componentGroup only controls where it appears in the component browser, not whether it's allowed.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Using Core Components",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
-            },
-            {
-              "t": "AEM: Editable Page Templates",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/platform/templates/page-templates-editable.html?lang=en"
-            }
-          ]
-        },
-        "why": {
-          "a": "componentGroup only sorts the component into a group; it doesn't allow it on a template. (The property is also just componentGroup.)",
-          "c": "The Dispatcher handles caching and filtering, not authoring.",
-          "d": "The dialog defines the component's fields, not where it's allowed."
-        }
-      },
-      {
-        "id": "q7",
-        "section": "S1",
-        "type": "single",
-        "stem": "A developer needs one OSGi configuration per instance of a reusable service — e.g., one config per external API endpoint the service talks to — where each instance can be added/removed independently at runtime.",
-        "q": "Which configuration type fits?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A single Managed Service config"
-          },
-          {
-            "id": "b",
-            "text": "A Factory Configuration"
-          },
-          {
-            "id": "c",
-            "text": "A bundle-level MANIFEST property"
-          },
-          {
-            "id": "d",
-            "text": "A repoinit script"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You need several separate, independently-managed copies of the same kind of settings (like one per API you talk to) inside OSGi — what's that pattern called?",
-        "explain": "Factory Configurations allow multiple independent instances of the same config PID, each producing its own service instance — exactly the \"one config per endpoint\" pattern. A Managed Service config is a single instance.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Configuring OSGi",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/implementing/deploying/configuring-osgi.html"
-            }
-          ]
-        },
-        "why": {
-          "a": "A Managed Service config is a single instance. You need one per endpoint.",
-          "c": "A MANIFEST property is bundle metadata, not runtime configuration.",
-          "d": "repoinit creates users, paths and ACLs, not service configurations."
-        }
-      },
-      {
-        "id": "q8",
-        "section": "S1",
-        "type": "single",
-        "stem": "A team built CSS-based style variants for a component and wants content authors to pick from them in the dialog, scoped to how that component is policy-configured per site section.",
-        "q": "Where should the style options be registered?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Default CSS Classes field on the page policy"
-          },
-          {
-            "id": "b",
-            "text": "Default CSS Classes field on the component's own policy"
-          },
-          {
-            "id": "c",
-            "text": "Allowed Styles (Group Name / Style Name pairs) on the component's policy"
-          },
-          {
-            "id": "d",
-            "text": "Allowed Styles on the main Layout Container policy"
-          }
-        ],
-        "correct": [
-          "c"
-        ],
-        "plain": "You built some CSS look-and-feel options and want editors to pick between them in the sidebar — where do those choices actually get registered?",
-        "explain": "Style System variants that authors choose between belong in Allowed Styles on the component's own policy, grouped by Group Name with individual Style Names — this is what populates the Styles tab in the dialog. Default CSS Classes applies one fixed class with no author choice.",
-        "audit": {
-          "ver": "partial",
-          "note": "Allowed Styles (group name, style name, CSS classes) is confirmed. Default CSS Classes wasn't on the pages checked.",
-          "src": [
-            {
-              "t": "AEMaaCS: Style System",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/authoring/page-editor/style-system"
-            },
-            {
-              "t": "Using Core Components",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
-            }
-          ]
-        },
-        "why": {
-          "a": "Default CSS Classes give authors no choice, and the page policy isn't the component's policy.",
-          "b": "Right policy, wrong field: Default CSS Classes are always applied, with no author choice.",
-          "d": "The Layout Container's policy styles the container, not this component."
-        }
-      },
-      {
-        "id": "q9",
-        "section": "S1",
-        "type": "single",
-        "stem": "On AEMaaCS, a developer wants DEBUG output for the package com.example.feed to show up in the logs downloaded from Cloud Manager.",
-        "q": "Which configuration works?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A Sling LogManager logger config (…LogManager.factory.config~feed.cfg.json) in ui.config, with the log file set to logs/error.log"
-          },
-          {
-            "id": "b",
-            "text": "The same logger config, but writing to logs/feed.log so it gets its own file"
-          },
-          {
-            "id": "c",
-            "text": "A node under /var/log/feed"
-          },
-          {
-            "id": "d",
-            "text": "Editing sling.properties on the Author pod"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "On the cloud version, you want extra logging for your own code to show up in the logs you download. Where does that output have to go?",
-        "explain": "Adobe: AEMaaCS doesn't support custom log files, and Java logs are only accessible when written to error.log. You still add a logger config for your package, pointed at logs/error.log. (b) works on 6.5 but the file is unreachable on AEMaaCS. (c) and (d) don't configure logging.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Rewritten: AEMaaCS doesn't support custom log files.",
-          "src": [
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "b": "Works on 6.5, but AEMaaCS doesn't support custom log files. Only output written to error.log is accessible.",
-          "c": "A repository node doesn't configure logging.",
-          "d": "You don't edit files on AEMaaCS pods; configuration ships as code."
-        }
-      },
-      {
-        "id": "q10",
-        "section": "S3",
-        "type": "single",
-        "stem": "A developer is defining a version number that both the core and ui.apps modules need to reference consistently.",
-        "q": "Where should that property be declared in a standard AEM Maven multi-module project?",
-        "options": [
-          {
-            "id": "a",
-            "text": "<properties> in the parent (root) pom.xml"
-          },
-          {
-            "id": "b",
-            "text": "<properties> in core/pom.xml only"
-          },
-          {
-            "id": "c",
-            "text": "<properties> in ui.apps/pom.xml only"
-          },
-          {
-            "id": "d",
-            "text": "A separate properties.xml file"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You've got a version number both your Java module and your content-package module need — where's the one place to define it so both see it?",
-        "explain": "Properties meant to be shared/inherited across modules belong in the parent pom's <properties> section — child modules inherit it automatically. Declaring it in one child module doesn't make it visible to siblings.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Using the AEM Project Archetype",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"
-            }
-          ]
-        },
-        "why": {
-          "b": "A property declared in one child module isn't visible to its siblings.",
-          "c": "Same problem: a child's properties don't reach the other modules.",
-          "d": "Maven has no separate properties.xml convention; shared properties go in the parent pom."
-        }
-      },
-      {
-        "id": "q11",
-        "section": "S3",
-        "type": "single",
-        "stem": "A developer generates a project from the AEM Project Archetype with frontendModule=general.",
-        "q": "What does that produce?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A Webpack-based ui.frontend module that builds the site's CSS and JS into clientlibs"
-          },
-          {
-            "id": "b",
-            "text": "A React single-page app wired to the SPA Editor"
-          },
-          {
-            "id": "c",
-            "text": "The Dispatcher configuration module"
-          },
-          {
-            "id": "d",
-            "text": "A second Java bundle for front-end Sling Models"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You create a project with Adobe's generator and pick the 'general' front-end option. What do you get?",
-        "explain": "Adobe describes the general ui.frontend as a Webpack-based front-end build. Version note: older archetype releases also accepted react and angular, but the current archetype lists only general or none. Dispatcher config is its own module, and Java code goes in core.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Rewritten: the current archetype only offers frontendModule general or none.",
-          "src": [
-            {
-              "t": "Using the AEM Project Archetype",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"
-            },
-            {
-              "t": "AEM Project Archetype (Adobe GitHub)",
-              "u": "https://github.com/Adobe/aem-project-archetype"
-            }
-          ]
-        },
-        "why": {
-          "b": "general is the Webpack front-end build. SPA options were separate values in older archetypes, and the current one offers only general or none.",
-          "c": "Dispatcher config is its own module, unrelated to frontendModule.",
-          "d": "Java code goes in core; ui.frontend is a front-end build."
-        }
-      },
-      {
-        "id": "q12",
-        "section": "S3",
-        "type": "single",
-        "stem": "In an archetype-based project, a developer needs a Publish-only OSGi configuration.",
-        "q": "Which module should it go in?",
-        "options": [
-          {
-            "id": "a",
-            "text": "core"
-          },
-          {
-            "id": "b",
-            "text": "ui.apps"
-          },
-          {
-            "id": "c",
-            "text": "ui.config"
-          },
-          {
-            "id": "d",
-            "text": "ui.content"
-          }
-        ],
-        "correct": [
-          "c"
-        ],
-        "plain": "You need a setting that only applies on Publish. Which part of the project holds settings like that?",
-        "explain": "Adobe: ui.config contains the runmode-specific OSGi configs (for example osgiconfig/config.publish). core is the Java bundle, ui.apps holds components, templates and clientlibs, and ui.content holds content.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Rewritten: the original item's 'style against rendered markup' setup isn't described in Adobe's archetype docs.",
-          "src": [
-            {
-              "t": "Using the AEM Project Archetype",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"
-            }
-          ]
-        },
-        "why": {
-          "a": "core is the Java bundle, not where configs live.",
-          "b": "ui.apps holds components, templates and clientlibs. Runmode-specific configs go in ui.config.",
-          "d": "ui.content holds content, not OSGi configs."
-        }
-      },
-      {
-        "id": "q13",
-        "section": "S4",
-        "type": "single",
-        "stem": "In AEM as a Cloud Service, a client needs a feature that explicitly clears specific cached resources from the Dispatcher cache on demand, from within custom application code.",
-        "q": "What is the preferred approach?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A custom servlet that opens a raw HTTP connection to the Dispatcher"
-          },
-          {
-            "id": "b",
-            "text": "Sling Content Distribution (SCD) invalidation, triggered from Author"
-          },
-          {
-            "id": "c",
-            "text": "The Replication API invoking the publish Dispatcher flush replication agent"
-          },
-          {
-            "id": "d",
-            "text": "Restarting the publish instance"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You need a 'clear this cached page now' feature on the cloud version. Which way does Adobe prefer?",
-        "explain": "Adobe's AEMaaCS replication doc lists two ways to invalidate explicitly: SCD invalidation from Author (the preferred method), or the Replication API invoking the publish Dispatcher flush agent. So (c) works but isn't the preferred answer. Raw HTTP calls and restarts aren't supported patterns.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer changed: Adobe's preferred method is SCD invalidation; the flush agent is the alternative.",
-          "src": [
-            {
-              "t": "AEMaaCS: Replication",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/replication"
-            }
-          ]
-        },
-        "why": {
-          "a": "Not a supported pattern; the documented options both go through AEM.",
-          "c": "It works, but Adobe lists it as the alternative. The preferred method is SCD invalidation.",
-          "d": "Restarting doesn't target specific cached resources, and it isn't a supported invalidation method."
-        }
-      },
-      {
-        "id": "q14",
-        "section": "S4",
-        "type": "single",
-        "stem": "On AEM 6.5, a developer adds a new property to an existing Lucene index definition. Existing content must become searchable by that property too.",
-        "q": "What makes Oak rebuild the index over existing content?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Set reindex=true on the index definition node"
-          },
-          {
-            "id": "b",
-            "text": "Restart only the author instance"
-          },
-          {
-            "id": "c",
-            "text": "Nothing; changes to an existing definition apply to old content automatically"
-          },
-          {
-            "id": "d",
-            "text": "Delete /oak:index and recreate it by hand"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You changed an existing search index and old content needs to be indexed by the new rule. What do you flip?",
-        "explain": "Adobe 6.5: setting reindex to true triggers a full content reindex. A brand-new index is populated on deployment, but a changed one isn't rebuilt by itself. Restarts don't reindex, and deleting /oak:index removes every index. On AEMaaCS you deploy a new versioned definition instead.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Rewritten: Adobe says a new index is populated on deployment; reindex=true is for changing an existing one.",
-          "src": [
-            {
-              "t": "AEM 6.5: Oak Queries and Indexing",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/queries-and-indexing"
-            },
-            {
-              "t": "AEM 6.5: Troubleshooting Slow Queries",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/bestpractices/troubleshooting-slow-queries"
-            }
-          ]
-        },
-        "why": {
-          "b": "Restarting doesn't reindex.",
-          "c": "Only a brand-new index is populated on deployment. A changed definition needs reindex=true to cover old content.",
-          "d": "/oak:index holds every index definition; deleting it removes all of them."
-        }
-      },
-      {
-        "id": "q15",
-        "section": "S4",
-        "type": "multi",
-        "stem": "On AEM 6.5, content published from Author isn't appearing on Publish, and the replication queue keeps growing.",
-        "q": "Which two checks are appropriate first steps? (Choose two.)",
-        "options": [
-          {
-            "id": "a",
-            "text": "Check whether the agent's queue shows a blocked status"
-          },
-          {
-            "id": "b",
-            "text": "Confirm the target Publish instance is running and responding"
-          },
-          {
-            "id": "c",
-            "text": "Reinstall the AEM SDK"
-          },
-          {
-            "id": "d",
-            "text": "Rename the affected content pages"
-          },
-          {
-            "id": "e",
-            "text": "Clear the browser cache on the author instance"
-          }
-        ],
-        "correct": [
-          "a",
-          "b"
-        ],
-        "plain": "On 6.5, published pages aren't showing up live and the queue keeps growing. What are the two first things to check?",
-        "explain": "Adobe's replication troubleshooting checks whether items are queuing and whether the queue shows blocked, then whether the Publish instance is running or unresponsive. The other options don't touch replication.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Options reworded to Adobe's documented first checks.",
-          "src": [
-            {
-              "t": "AEM 6.5: Troubleshooting Replication",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/troubleshoot-rep"
-            }
-          ]
-        },
-        "why": {
-          "a": "Correct: Adobe's troubleshooting checks whether the queue shows a blocked status.",
-          "b": "Correct: a blocked queue often means the Publish instance isn't running or responding.",
-          "c": "Reinstalling doesn't touch replication, and it's an action before you have evidence.",
-          "d": "Page names have nothing to do with a growing replication queue.",
-          "e": "The author's browser cache doesn't affect replication to Publish."
-        }
-      },
-      {
-        "id": "q16",
-        "section": "S5",
-        "type": "single",
-        "stem": "A page that exists and is published returns 404 through the Dispatcher, but loads when requested directly from the Publish instance.",
-        "q": "Where do you look first?",
-        "options": [
-          {
-            "id": "a",
-            "text": "audit.log"
-          },
-          {
-            "id": "b",
-            "text": "The Dispatcher log, for a 'blocked' entry and the filter rule number"
-          },
-          {
-            "id": "c",
-            "text": "The workflow log"
-          },
-          {
-            "id": "d",
-            "text": "error.log on Author"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "A real, published page returns 'not found' through the cache server but works when you go straight to Publish. Which log do you check?",
-        "explain": "Adobe: requests the /filter doesn't accept are sent back with a 404, and the Dispatcher log shows them as blocked along with the matching rule. audit.log records changes, and Author's error.log never sees a Publish request.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Rewritten: Dispatcher filter blocks return 404, not 403.",
-          "src": [
-            {
-              "t": "Dispatcher: Configure AEM Dispatcher",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
-            },
-            {
-              "t": "KB: Dispatcher filter rules blocking requests",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-34606"
-            }
-          ]
-        },
-        "why": {
-          "a": "audit.log records who changed things, not blocked requests.",
-          "c": "Workflows aren't involved in serving the page.",
-          "d": "Author's error.log never sees a Publish request."
-        }
-      },
-      {
-        "id": "q17",
-        "section": "S5",
-        "type": "single",
-        "stem": "In AEM as a Cloud Service, publish runs as multiple ephemeral, auto-scaled pods behind a load balancer. A specific request failed intermittently and a developer needs to trace it.",
-        "q": "Where should the developer look?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The error.log on whichever single publish pod is currently reachable"
-          },
-          {
-            "id": "b",
-            "text": "Cloud Manager's Download Logs (or aio cloudmanager:tail-logs), which consolidate the service's logs across pods"
-          },
-          {
-            "id": "c",
-            "text": "The Dispatcher's local disk cache"
-          },
-          {
-            "id": "d",
-            "text": "The Package Manager UI"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "Your cloud site runs on several interchangeable server copies at once, and one of them threw an error — where do you actually go to find it?",
-        "explain": "Adobe: AEMaaCS logs are consolidated into one log per service even when different pods write them, and each line carries a pod ID. One pod's view can miss the request.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Option reworded: there's no 'Log Viewer'; Adobe documents Download Logs and the aio CLI.",
-          "src": [
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "a": "One pod's log can miss the request; it may have landed on another pod.",
-          "c": "The cache holds cached files, not request logs.",
-          "d": "Package Manager installs packages; it doesn't show request logs."
-        }
-      },
-      {
-        "id": "q18",
-        "section": "S1",
-        "type": "single",
-        "stem": "A developer disabled a component via OSGi (removed its service registration) and needs to confirm it via the Felix Web Console.",
-        "q": "Which console view shows a runtime-registered service and its state?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The Components tab"
-          },
-          {
-            "id": "b",
-            "text": "The Bundle Resource Provider tab"
-          },
-          {
-            "id": "c",
-            "text": "Package Manager"
-          },
-          {
-            "id": "d",
-            "text": "CRXDE Lite"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You turned a piece of backend code off through the admin console — which tab actually confirms it's really off?",
-        "explain": "The Components tab (Declarative Services) lists registered OSGi components with their state (active/disabled/unsatisfied) and lets you enable/disable them directly. Bundle Resource Provider is unrelated — it exposes bundle-embedded resources to the resource resolver.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Debugging AEM SDK: OSGi web console",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-sdk/osgi-web-consoles"
-            }
-          ]
-        },
-        "why": {
-          "b": "Bundle Resource Provider exposes resources packed inside bundles; it doesn't show component state.",
-          "c": "Package Manager installs content packages; it doesn't show OSGi component state.",
-          "d": "CRXDE Lite browses the repository, not runtime OSGi services."
-        }
-      },
-      {
-        "id": "q19",
-        "section": "S2",
-        "type": "single",
-        "gapTopic": "cfm",
-        "stem": "A developer needs to programmatically read structured fields (e.g., a \"headline\" text field, an image reference) from a Content Fragment inside a servlet.",
-        "q": "Which API is the correct fit?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The Content Fragment API (com.adobe.cq.dam.cfm)"
-          },
-          {
-            "id": "b",
-            "text": "The general Asset API only"
-          },
-          {
-            "id": "c",
-            "text": "Direct JCR PropertyIterator traversal"
-          },
-          {
-            "id": "d",
-            "text": "The Replication API"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You've got structured content (a headline field, an image field) in a Content Fragment and need to read those fields in your own Java code — which toolkit is built for that?",
-        "explain": "The Content Fragment API is purpose-built to read a fragment's model-defined elements/fields programmatically. The Asset API is for DAM asset metadata generally, not fragment-specific structured fields.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Customizing Content Fragments (API)",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/configuring-and-extending/content-fragments-customizing"
-            }
-          ]
-        },
-        "why": {
-          "b": "The Asset API handles DAM assets in general, not a fragment's model-defined elements.",
-          "c": "Adobe recommends the server-side Content Fragment API over reading the content structure directly.",
-          "d": "The Replication API publishes content; it doesn't read fragment fields."
-        }
-      },
-      {
-        "id": "q20",
-        "section": "S2",
-        "type": "single",
-        "gapTopic": "spa",
-        "stem": "A React component in a SPA Editor-integrated app needs to be author-editable in-context, with its content driven by AEM.",
-        "q": "What must the component do to participate?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Use MapTo to bind it to a resource type, driven by the page model JSON"
-          },
-          {
-            "id": "b",
-            "text": "Use only client-side routing with no AEM integration"
-          },
-          {
-            "id": "c",
-            "text": "Disable server-side rendering entirely"
-          },
-          {
-            "id": "d",
-            "text": "Rely exclusively on the GraphQL endpoint"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You're building a React page AEM authors need to click into and edit directly — what has to be wired up so AEM knows which component maps to which content?",
-        "explain": "The SPA Editor SDK maps JSON nodes in the AEM page model to React/Angular components via MapTo against a resource type — that's what makes the component both content-driven and in-context editable. Currency note: Adobe now lists the SPA Editor as deprecated for new projects (still supported for existing ones), steering new work toward the Universal Editor — know the mechanism for the exam, but don't start a new project on it.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Map SPA components to AEM components",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-with-aem-headless/spa-editor/react/map-components"
-            },
-            {
-              "t": "AEMaaCS: SPA Editor Deprecation",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/hybrid/spa-editor-deprecation"
-            }
-          ]
-        },
-        "why": {
-          "b": "With no AEM integration there's nothing for authors to edit in context.",
-          "c": "Server-side rendering isn't what makes a component editable; MapTo is.",
-          "d": "GraphQL is the headless delivery path, not SPA Editor in-context editing."
-        }
-      },
-      {
-        "id": "q21",
-        "section": "S2",
-        "type": "single",
-        "gapTopic": "graphql",
-        "stem": "A mobile app needs specific fields from a set of Content Fragments, fetched efficiently, with the query definition stored and reused server-side rather than sent raw each time.",
-        "q": "Which approach fits?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A persisted GraphQL query via /graphql/execute.json"
-          },
-          {
-            "id": "b",
-            "text": "The Query Builder JSON servlet"
-          },
-          {
-            "id": "c",
-            "text": "The Sling Model Exporter"
-          },
-          {
-            "id": "d",
-            "text": "JCR-SQL2 via the Query Builder debugger"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "A mobile app needs specific fields pulled efficiently, and you want the request reusable/cacheable server-side rather than typed fresh each time — what's that approach?",
-        "explain": "Adobe: persisted queries are stored on the server and run with a GET to /graphql/execute.json/<config>/<query>, so responses can be cached at the Dispatcher and CDN. That's why Adobe recommends them over ad hoc POST queries.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation tightened to Adobe's reasoning.",
-          "src": [
-            {
-              "t": "AEMaaCS: Persisted GraphQL queries",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/headless/graphql-api/persisted-queries"
-            }
-          ]
-        },
-        "why": {
-          "b": "Query Builder searches the repository; it isn't a stored, reusable query for Content Fragment fields.",
-          "c": "The Sling Model Exporter outputs a component's JSON, not a stored query over fragments.",
-          "d": "JCR-SQL2 isn't stored server-side or cacheable the way persisted queries are."
-        }
-      },
-      {
-        "id": "q22",
-        "section": "S2",
-        "type": "single",
-        "gapTopic": "i18n",
-        "stem": "A component needs to output a translated label based on the current page's language root.",
-        "q": "Which HTL mechanism is correct?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The i18n global object / @ i18n expression option"
-          },
-          {
-            "id": "b",
-            "text": "Hardcoded strings switched with Java if/else per locale"
-          },
-          {
-            "id": "c",
-            "text": "A Query Builder lookup against the dictionary"
-          },
-          {
-            "id": "d",
-            "text": "Translation handled only inside the Sling Model, never in HTL"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You need a label on the page to automatically show up in the visitor's language — what's the built-in way to do that instead of hardcoding text?",
-        "explain": "HTL's i18n option translates the string. Adobe's i18n docs say the language comes from the user's account preference or the locale of the requested page. Dictionaries are Sling i18n nodes (mix:language with jcr:language) found by search, wherever they're stored. Hand-written locale branching isn't the mechanism.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation fixed: the old one claimed dictionaries live under /apps or /conf.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            },
-            {
-              "t": "AEMaaCS: Internationalizing UI Strings",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/configuring-and-extending/internationalization/dev"
-            },
-            {
-              "t": "Apache Sling: i18n support",
-              "u": "https://sling.apache.org/documentation/bundles/internationalization-support-i18n.html"
-            }
-          ]
-        },
-        "why": {
-          "b": "Hand-written locale branching isn't the mechanism; HTL's i18n option looks up the dictionary.",
-          "c": "Dictionaries are found by Sling i18n automatically; you don't query them yourself.",
-          "d": "HTL has its own i18n option, so translation isn't confined to the model."
-        }
-      },
-      {
-        "id": "q23",
-        "section": "S1",
-        "type": "single",
-        "gapTopic": "repoinit",
-        "stem": "A developer needs a service user created with specific ACLs, applied before any content packages install as part of deployment.",
-        "q": "Where is this defined?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A repoinit script in a RepositoryInitializer OSGi config, deployed with the project"
-          },
-          {
-            "id": "b",
-            "text": "Manually via useradmin after deployment finishes"
-          },
-          {
-            "id": "c",
-            "text": "Inside the component's dialog.xml"
-          },
-          {
-            "id": "d",
-            "text": "Inside filter.xml only, with no separate script"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "Before any content installs, you need a service account created with specific permissions, ready to go — what script handles that?",
-        "explain": "Adobe's service-user tutorial creates the user and its ACLs with a repoinit script in an OSGi config. Sling runs repoinit while it sets up the repository, before the repository service is registered, so the user exists before other code uses the repository. Manual setup isn't reproducible.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer reworded: repoinit ships as an OSGi config, not 'bundle provisioning'.",
-          "src": [
-            {
-              "t": "AEMaaCS: Service Users (tutorial)",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/developing/advanced/service-users"
-            },
-            {
-              "t": "Apache Sling: Repository Initialization",
-              "u": "https://sling.apache.org/documentation/bundles/repository-initialization.html"
-            }
-          ]
-        },
-        "why": {
-          "b": "Manual setup isn't reproducible, and it happens after deployment, not before.",
-          "c": "A dialog defines authoring fields; it can't create users or ACLs.",
-          "d": "filter.xml only controls which paths a package covers; it creates nothing."
-        }
-      },
-      {
-        "id": "q24",
-        "section": "S1",
-        "type": "single",
-        "gapTopic": "cloudmanager",
-        "stem": "A code commit fails the Cloud Manager pipeline at the Code Quality stage.",
-        "q": "What is the most likely cause?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A Critical quality gate failing, such as a Security rating below B"
-          },
-          {
-            "id": "b",
-            "text": "A missing OSGi bundle at runtime"
-          },
-          {
-            "id": "c",
-            "text": "A DNS misconfiguration"
-          },
-          {
-            "id": "d",
-            "text": "An expired SSL certificate"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "Your code got rejected by the pipeline before it even reached a real environment — what kind of automated check is probably why?",
-        "explain": "Adobe: code quality testing runs SonarQube plus OakPAL. Critical issues (Security rating below B, Reliability below D) fail the pipeline immediately; Important ones pause it for an override. Runtime and infrastructure problems aren't checked here.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer reworded to Adobe's gate terms.",
-          "src": [
-            {
-              "t": "Cloud Manager: Code Quality Testing",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/test-results/code-quality-testing.html"
-            }
-          ]
-        },
-        "why": {
-          "b": "Code quality runs before deployment, so runtime bundle problems aren't checked here.",
-          "c": "DNS is infrastructure; the code quality step scans code.",
-          "d": "SSL certificates are infrastructure; the code quality step scans code."
-        }
-      },
-      {
-        "id": "q25",
-        "section": "S3",
-        "type": "single",
-        "gapTopic": "testing",
-        "stem": "A developer wants to unit test a Sling Model's logic without deploying to a running AEM instance.",
-        "q": "Which tool is the standard fit?",
-        "options": [
-          {
-            "id": "a",
-            "text": "AEM Mocks (io.wcm.testing / Sling Mocks) with JUnit"
-          },
-          {
-            "id": "b",
-            "text": "Selenium"
-          },
-          {
-            "id": "c",
-            "text": "Postman"
-          },
-          {
-            "id": "d",
-            "text": "JMeter"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You want to test your Java logic without spinning up a whole AEM server for one test — what's the standard toolkit?",
-        "explain": "AEM Mocks (built on Sling Mocks) simulates a minimal resource/request context in-memory so Sling Models, servlets, and similar classes can be unit tested with JUnit — no running instance required. The other tools are for UI, manual API, or load testing respectively, not unit tests.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "WKND tutorial: Unit Testing",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/unit-testing.html?lang=en"
-            }
-          ]
-        },
-        "why": {
-          "b": "Selenium drives a browser for UI tests and needs a running site.",
-          "c": "Postman sends manual API requests to a running instance.",
-          "d": "JMeter is for load testing."
-        }
-      },
-      {
-        "id": "q26",
-        "section": "S3",
-        "type": "single",
-        "gapTopic": "querybuilder",
-        "stem": "A Query Builder query behind a paginated list is slow because it counts every match to report a total.",
-        "q": "Which setting addresses that?",
-        "options": [
-          {
-            "id": "a",
-            "text": "p.guessTotal on the Query Builder query"
-          },
-          {
-            "id": "b",
-            "text": "Rewriting it in JCR-SQL2 and adding guessTotal there"
-          },
-          {
-            "id": "c",
-            "text": "Setting reindex=true on the matching index"
-          },
-          {
-            "id": "d",
-            "text": "Raising the Dispatcher cache level"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "A search behind a paged list is slow because it counts every result for the total. What setting stops the counting?",
-        "explain": "Adobe's slow-query guide: guessTotal stops Query Builder from counting every result, and it doesn't apply to JCR-SQL2 or XPath. Reindexing and Dispatcher settings don't change result counting.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Rewritten: Adobe's docs don't back the old 'JCR-SQL2 joins are more efficient' claim.",
-          "src": [
-            {
-              "t": "AEM 6.5: Troubleshooting Slow Queries",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/bestpractices/troubleshooting-slow-queries"
-            }
-          ]
-        },
-        "why": {
-          "b": "guessTotal is Query Builder-specific; it doesn't apply to JCR-SQL2.",
-          "c": "Reindexing doesn't change how results are counted.",
-          "d": "Dispatcher caching doesn't change how the query counts results."
-        }
-      },
-      {
-        "id": "q27",
-        "section": "S4",
-        "type": "single",
-        "stem": "Adobe pushes a Maintenance Release to an AEMaaCS environment.",
-        "q": "What should the developer's posture be?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Verify critical customizations still behave correctly against the updated environment"
-          },
-          {
-            "id": "b",
-            "text": "Manually disable the release"
-          },
-          {
-            "id": "c",
-            "text": "Nothing — Maintenance Releases can never affect custom code"
-          },
-          {
-            "id": "d",
-            "text": "Apply a manual 6.5-style patch instead"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "Adobe silently patches your cloud environment — should you assume nothing could break, or is there something worth double-checking?",
-        "explain": "Even though Adobe manages and applies Maintenance Releases automatically, they carry bug fixes/security patches that can interact with customizations — verifying critical custom functionality afterward (ideally against staging first) is the responsible posture, not assuming zero impact.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: AEM Version Updates",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/deploying/aem-version-updates"
-            }
-          ]
-        },
-        "why": {
-          "b": "Adobe applies maintenance updates automatically; you can't opt out.",
-          "c": "Updates can affect customizations, which is why Adobe tells you to include tests for critical functionality.",
-          "d": "On AEMaaCS, Adobe applies updates through the pipeline; you don't patch it yourself."
-        }
-      },
-      {
-        "id": "q28",
-        "section": "S4",
-        "type": "single",
-        "stem": "In an AEM 6.5 author cluster, one instance is recognized as the cluster's leader for topology purposes.",
-        "q": "Which service handles cluster membership and the leader?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Apache Sling Discovery"
-          },
-          {
-            "id": "b",
-            "text": "Manual configuration only, with no automatic mechanism"
-          },
-          {
-            "id": "c",
-            "text": "The Dispatcher"
-          },
-          {
-            "id": "d",
-            "text": "Package Manager"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "In a cluster of author servers, one is recognized as the leader. Which built-in service handles membership and the leader?",
-        "explain": "Adobe: the Discovery Service runs on every instance, each cluster has one leader, and a new leader is chosen automatically when the old one leaves.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Stem trimmed to what Adobe documents (leader per cluster via Discovery).",
-          "src": [
-            {
-              "t": "AEM 6.5: Offloading Jobs",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-65/deploying/configuring/offloading.html?lang=en"
-            }
-          ]
-        },
-        "why": {
-          "b": "It's automatic: a new leader is chosen when the old one leaves.",
-          "c": "The Dispatcher caches and filters requests; it doesn't manage cluster membership.",
-          "d": "Package Manager installs packages; it has no role in topology."
-        }
-      },
-      {
-        "id": "q29",
-        "section": "S5",
-        "type": "single",
-        "stem": "An AEM component renders completely blank on the page. No exceptions appear in error.log, and there are no HTL errors.",
-        "q": "What is the most useful next diagnostic step?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Check the resource's actual properties in CRXDE Lite — confirm the expected content is really there"
-          },
-          {
-            "id": "b",
-            "text": "Restart the instance"
-          },
-          {
-            "id": "c",
-            "text": "Clear the browser cache"
-          },
-          {
-            "id": "d",
-            "text": "Rebuild the component from scratch"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "A component renders as literally nothing, with no error anywhere — what's the most useful first thing to actually check?",
-        "explain": "Blank rendering with zero errors anywhere usually traces back to missing or empty content (an unset property, wrong path) rather than a code defect — checking the actual resource is a faster, more targeted diagnostic than restarting or rebuilding.",
-        "audit": {
-          "ver": "partial",
-          "note": "Reasoning item (check the content before rebuilding). No single Adobe page states this rule.",
-          "src": [
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "b": "Restarting is an action, not evidence, and blank output with no errors usually means missing content.",
-          "c": "A browser cache wouldn't produce a blank component with clean server logs.",
-          "d": "Rebuilding before you know the cause skips the evidence step."
-        }
-      },
-      {
-        "id": "q30",
-        "section": "S5",
-        "type": "single",
-        "stem": "A custom workflow process step fails intermittently under load, and the log shows JCR lock timeout exceptions.",
-        "q": "Which log would show this most directly?",
-        "options": [
-          {
-            "id": "a",
-            "text": "error.log"
-          },
-          {
-            "id": "b",
-            "text": "access.log"
-          },
-          {
-            "id": "c",
-            "text": "audit.log"
-          },
-          {
-            "id": "d",
-            "text": "dispatcher log"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "A workflow step randomly fails only under load, mentioning a \"lock timeout\" — which log would actually show that?",
-        "explain": "Lock timeout exceptions are Java exceptions raised inside the running application and are captured in error.log — access/audit/dispatcher logs don't record internal repository-level exceptions like this.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "b": "access.log records who requested which URL, not Java exceptions.",
-          "c": "audit.log records who changed content, not exceptions.",
-          "d": "The Dispatcher log records cache and filter decisions, not repository exceptions."
-        }
-      },
-      {
-        "id": "q31",
-        "section": "S1",
-        "type": "single",
-        "stem": "A developer creates a proxy for the Core Teaser and gives it its own cq:dialog with one extra field, expecting the Core dialog's fields to appear too.",
-        "q": "Where must sling:resourceSuperType be set for the dialogs to merge?",
-        "options": [
-          {
-            "id": "a",
-            "text": "On the proxy's cq:dialog node, pointing to the Core dialog"
-          },
-          {
-            "id": "b",
-            "text": "On the proxy component node, pointing to the Core Teaser"
-          },
-          {
-            "id": "c",
-            "text": "On the template's structure node"
-          },
-          {
-            "id": "d",
-            "text": "Nowhere; dialogs never merge"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "Your copy of a core component has its own dialog, and you want the original's fields included too. Where does the 'inherit from' property go?",
-        "explain": "Adobe: to extend a component, set sling:resourceSuperType on your component's definition. The Sling Resource Merger then merges cq:dialog along the resource-type hierarchy, so your dialog defines only what it adds or changes. In Adobe's example, the dialog node carries no supertype.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer changed: sling:resourceSuperType goes on the component node, not the dialog.",
-          "src": [
-            {
-              "t": "Extend a Core Component (tutorial)",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-learn/spa-react-tutorial/extend-component.html?lang=en"
-            },
-            {
-              "t": "AEMaaCS: Sling Resource Merger",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/sling-resource-merger"
-            },
-            {
-              "t": "Using Core Components",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
-            }
-          ]
-        },
-        "why": {
-          "a": "Adobe's example sets the supertype on the component, and the dialog node carries none.",
-          "c": "Template structure has nothing to do with component inheritance.",
-          "d": "Dialogs do merge, through the Sling Resource Merger along the resource-type hierarchy."
-        }
-      },
-      {
-        "id": "q32",
-        "section": "S2",
-        "type": "single",
-        "stem": "A Sling Model field needs to be injected from a resource property whose JCR name (\"jcr:title\") differs from the Java field name (\"title\").",
-        "q": "How is this declared?",
-        "options": [
-          {
-            "id": "a",
-            "text": "@ValueMapValue(name = \"jcr:title\")"
-          },
-          {
-            "id": "b",
-            "text": "@Inject(field = \"jcr:title\")"
-          },
-          {
-            "id": "c",
-            "text": "@Named alone, with no other annotation"
-          },
-          {
-            "id": "d",
-            "text": "@PostConstruct"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "Your Java field is named \"title\" but the actual content property is \"jcr:title\" — how do you bridge that name mismatch for the injector?",
-        "explain": "@ValueMapValue accepts a name argument to point at a differently-named property. @PostConstruct is for post-injection computed logic, not property naming, and @Inject/@Named aren't the standard pairing for this in Sling Models.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Sling Models @ValueMapValue javadoc",
-              "u": "https://sling.apache.org/apidocs/sling14/org/apache/sling/models/annotations/injectorspecific/ValueMapValue.html"
-            },
-            {
-              "t": "Apache Sling Models",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-            }
-          ]
-        },
-        "why": {
-          "b": "@Inject has no field attribute; the name goes in @ValueMapValue's name.",
-          "c": "@Named sets a name for an injection; alone it doesn't make the field injectable from the value map.",
-          "d": "@PostConstruct runs a method after injection; it doesn't rename a property."
-        }
-      },
-      {
-        "id": "q33",
-        "section": "S3",
-        "type": "single",
-        "stem": "Reviewing a dispatcher.any farm config, a developer sees a /statfileslevel property set under /cache.",
-        "q": "What does this property control?",
-        "options": [
-          {
-            "id": "a",
-            "text": "How many directory levels up the dispatcher checks for a newer .stat file to determine cache staleness"
-          },
-          {
-            "id": "b",
-            "text": "The SSL certificate chain depth"
-          },
-          {
-            "id": "c",
-            "text": "The number of retry attempts on a failed backend request"
-          },
-          {
-            "id": "d",
-            "text": "Log file rotation depth"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "There's a dispatcher setting called statfileslevel — what does that number actually control?",
-        "explain": "/statfileslevel controls how many parent directory levels the dispatcher walks up looking for a .stat file that would mark cached content under that path as invalidated/stale.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Dispatcher: Configure AEM Dispatcher",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
-            }
-          ]
-        },
-        "why": {
-          "b": "It has nothing to do with SSL.",
-          "c": "It doesn't control retries.",
-          "d": "It doesn't control logging."
-        }
-      },
-      {
-        "id": "q34",
-        "section": "S4",
-        "type": "single",
-        "stem": "A team wants a non-production AEMaaCS Publish environment to scale down overnight to save cost.",
-        "q": "Is this something a developer configures directly?",
-        "options": [
-          {
-            "id": "a",
-            "text": "No — scaling in AEMaaCS is managed by the platform, not hand-configured by developers"
-          },
-          {
-            "id": "b",
-            "text": "Yes, via dispatcher.any"
-          },
-          {
-            "id": "c",
-            "text": "Yes, via an OSGi configuration"
-          },
-          {
-            "id": "d",
-            "text": "Yes, via a custom Sling servlet"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You want a non-prod cloud environment to spin down overnight to save money — do you configure that yourself, or does the platform handle it?",
-        "explain": "Autoscaling and capacity management in AEMaaCS are handled by the managed platform itself — a developer's job is to understand the topology exists, not to hand-tune scaling through dispatcher config, OSGi, or custom code.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Architecture",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/core-concepts/architecture.html?lang=en"
-            }
-          ]
-        },
-        "why": {
-          "b": "dispatcher.any configures caching and filtering, not pod counts.",
-          "c": "OSGi configs set service settings, not platform scaling.",
-          "d": "Custom code can't scale the platform; Adobe manages pod counts."
-        }
-      },
-      {
-        "id": "q35",
-        "section": "S2",
-        "type": "single",
-        "stem": "A developer is registering a new Sling Servlet as an OSGi component and needs requests to it to automatically respect the AEM permissions of the resource being requested.",
-        "q": "Which registration approach should be used, and why?",
-        "options": [
-          {
-            "id": "a",
-            "text": "sling.servlet.paths — path-based servlets inherit the requested resource's ACLs automatically"
-          },
-          {
-            "id": "b",
-            "text": "sling.servlet.resourceTypes — the Sling Engine applies the resource's access control when resolving by resource type"
-          },
-          {
-            "id": "c",
-            "text": "Either works identically for permission purposes"
-          },
-          {
-            "id": "d",
-            "text": "Neither — permissions must always be checked manually inside the servlet"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You're registering a backend endpoint (a servlet) and want it to automatically respect who's allowed to see what — which registration style makes that happen for free?",
-        "explain": "Registering by resourceType ties the servlet to a specific resource, so the Sling Engine enforces that resource's ACLs automatically — a user without read access can't invoke it. Path-based registration does not inherit any resource's ACLs the same way, which is why resourceType is the generally preferred, more secure approach.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Apache Sling: Servlets and Scripts",
-              "u": "https://sling.apache.org/documentation/the-sling-engine/servlets.html"
-            }
-          ]
-        },
-        "why": {
-          "a": "Backwards: Sling's docs say path-bound servlets can't be access-controlled with repository ACLs.",
-          "c": "They differ: path binding loses repository ACL control, which is why Sling recommends resource types.",
-          "d": "Resource-type binding lets the repository ACLs apply, so you don't have to check by hand."
-        }
-      },
-      {
-        "id": "q36",
-        "section": "S2",
-        "type": "single",
-        "stem": "A component's client library needs a utility library's JS bundled directly into its own output, to minimize the number of HTTP requests on the page.",
-        "q": "Which clientlib property achieves this?",
-        "options": [
-          {
-            "id": "a",
-            "text": "dependencies"
-          },
-          {
-            "id": "b",
-            "text": "embed"
-          },
-          {
-            "id": "c",
-            "text": "allowProxy"
-          },
-          {
-            "id": "d",
-            "text": "categories"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You want another library's CSS/JS squished directly into your own file (one network request) instead of loading as a separate file — which clientlib setting does that?",
-        "explain": "Adobe: embed copies the embedded code into this library's output, so one request serves both. dependencies keeps them separate, and the page links to each dependency's files. allowProxy and categories don't combine anything.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation fixed: the 'transitive' claims aren't in Adobe's docs.",
-          "src": [
-            {
-              "t": "AEMaaCS: Client-Side Libraries",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/clientlibs"
-            }
-          ]
-        },
-        "why": {
-          "a": "dependencies keeps libraries separate; the page links each one's files, so more requests.",
-          "c": "allowProxy lets /apps clientlibs be served from /etc.clientlibs; it doesn't combine anything.",
-          "d": "categories names the library; it doesn't bundle another one in."
-        }
-      },
-      {
-        "id": "q37",
-        "section": "S2",
-        "type": "single",
-        "stem": "A Sling Model needs to compute a derived field (e.g. a formatted date string) once, immediately after all injected fields have been populated.",
-        "q": "Which annotation is used for this?",
-        "options": [
-          {
-            "id": "a",
-            "text": "@PostConstruct"
-          },
-          {
-            "id": "b",
-            "text": "@Optional"
-          },
-          {
-            "id": "c",
-            "text": "@Via"
-          },
-          {
-            "id": "d",
-            "text": "@Self"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You need a Java field calculated once, right after all the real data has loaded in — what annotation marks a method to run at exactly that moment?",
-        "explain": "@PostConstruct marks a method to run after injection completes — exactly where derived/computed fields belong. @Optional, @Via, and @Self are injection-related annotations, not post-injection lifecycle hooks.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "WKND tutorial: Custom Component (Adobe)",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/custom-component"
-            },
-            {
-              "t": "Apache Sling Models",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-            }
-          ]
-        },
-        "why": {
-          "b": "@Optional makes a field optional; it doesn't run code after injection.",
-          "c": "@Via changes which object a field is injected from.",
-          "d": "@Self injects the adaptable itself."
-        }
-      },
-      {
-        "id": "q38",
-        "section": "S2",
-        "type": "single",
-        "stem": "A developer wants each item in a list to become its own <li> element, without an extra wrapping tag repeated per item.",
-        "q": "Which HTL statement should be used?",
-        "options": [
-          {
-            "id": "a",
-            "text": "data-sly-repeat — repeats the host element itself once per item"
-          },
-          {
-            "id": "b",
-            "text": "data-sly-list — keeps a single host element, repeating only its inner content"
-          },
-          {
-            "id": "c",
-            "text": "data-sly-test"
-          },
-          {
-            "id": "d",
-            "text": "data-sly-use"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You're looping through a list in HTL and want each item to become its own separate <li> tag, not one <li> wrapping everything — which loop directive does that?",
-        "explain": "data-sly-repeat duplicates the element it's declared on for every item — exactly what's needed for one <li> per item. data-sly-list instead keeps a single host element and repeats only what's inside it, useful when you don't want the wrapping tag duplicated.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "b": "data-sly-list keeps one host element and repeats only its content, so you'd get one <li> with everything inside.",
-          "c": "data-sly-test shows or hides an element; it doesn't loop.",
-          "d": "data-sly-use loads a model; it doesn't loop."
-        }
-      },
-      {
-        "id": "q39",
-        "section": "S2",
-        "type": "single",
-        "stem": "A team is setting up structured content for reuse and needs to define the schema (fields, data types) once, then create multiple content items that follow it.",
-        "q": "What defines the schema, and what is each individual content item called?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A Content Fragment Model defines the schema; each item created from it is a Content Fragment"
-          },
-          {
-            "id": "b",
-            "text": "A Content Fragment defines the schema; each item created from it is a Content Fragment Model"
-          },
-          {
-            "id": "c",
-            "text": "Both terms refer to the same thing"
-          },
-          {
-            "id": "d",
-            "text": "The schema is defined in a Content Fragment's dialog.xml"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "There's a \"template\" for structured content (the fields and their types) and then the actual pieces of content built from that template — what's each one called?",
-        "explain": "A Content Fragment Model is the reusable schema definition. A Content Fragment is an individual content instance authored against that model — the same relationship as a class and its instances.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Customizing Content Fragments (API)",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/configuring-and-extending/content-fragments-customizing"
-            }
-          ]
-        },
-        "why": {
-          "b": "Reversed: the model is the schema, and fragments are created from it.",
-          "c": "They're different: a model defines the structure, a fragment is one item built from it.",
-          "d": "The schema is the Content Fragment Model, not a dialog."
-        }
-      },
-      {
-        "id": "q40",
-        "section": "S2",
-        "type": "single",
-        "stem": "A Sling Model's JSON export (via .model.json) needs a field's JSON property name to differ from the Java field name.",
-        "q": "Which annotation controls this in the exported JSON specifically?",
-        "options": [
-          {
-            "id": "a",
-            "text": "@JsonProperty(\"customName\")"
-          },
-          {
-            "id": "b",
-            "text": "@ValueMapValue(name = \"customName\")"
-          },
-          {
-            "id": "c",
-            "text": "@Optional"
-          },
-          {
-            "id": "d",
-            "text": "@Model(adaptables = ...)"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "Your Java field is called \"headline\" but you want the exported JSON to show it as \"title\" — which annotation controls the name in the JSON output specifically (not the repository property)?",
-        "explain": "@JsonProperty (Jackson) controls the name used in the exported JSON output specifically — separate from @ValueMapValue's name, which controls which repository property is read. The two solve different problems and can be combined.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Enabling JSON Export",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/components-templates/enabling-json-exporter"
-            }
-          ]
-        },
-        "why": {
-          "b": "@ValueMapValue's name picks which repository property is read, not the JSON key.",
-          "c": "@Optional is about injection, not JSON names.",
-          "d": "adaptables sets what the model adapts from."
-        }
-      },
-      {
-        "id": "q41",
-        "section": "S2",
-        "type": "single",
-        "stem": "An author on a Live Copy page wants one specific component's content to diverge permanently from the blueprint, without breaking sync for the rest of the page.",
-        "q": "What should the author do?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Break/cancel inheritance on that specific component"
-          },
-          {
-            "id": "b",
-            "text": "Delete the Live Copy relationship for the entire page"
-          },
-          {
-            "id": "c",
-            "text": "Exclude the whole page from the Rollout Configuration"
-          },
-          {
-            "id": "d",
-            "text": "Convert the page to a Language Copy"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "On a page that's synced from a master page (Live Copy), you want just ONE component to stop syncing and go its own way, without breaking sync for the rest — what do you do to just that component?",
-        "explain": "MSM lets inheritance be cancelled at a granular level, down to an individual component, so just that piece stops syncing from the blueprint while the rest of the page continues to inherit normally.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Multi Site Manager and Live Copy",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/reusing-content/msm/overview"
-            }
-          ]
-        },
-        "why": {
-          "b": "That ends sync for the whole page; you only want one component to diverge.",
-          "c": "Rollout configuration exclusions are site-wide settings, and the whole page would stop syncing.",
-          "d": "A language copy is a translation structure, not a way to cancel inheritance."
-        }
-      },
-      {
-        "id": "q42",
-        "section": "S2",
-        "type": "single",
-        "stem": "A developer is building a new Editable Template and needs authors to be able to add/remove components in some regions but not others.",
-        "q": "Which template concept controls this?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Locking/unlocking components in the template's Structure; authors change only unlocked parts, and adding components needs a container (paragraph system)"
-          },
-          {
-            "id": "b",
-            "text": "The template's cq:allowedPaths property"
-          },
-          {
-            "id": "c",
-            "text": "The Dispatcher farm config"
-          },
-          {
-            "id": "d",
-            "text": "The component's own dialog"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You're building a page template where some parts are fixed and other parts authors can change. What controls that split?",
-        "explain": "Adobe: Structure components can't be moved or deleted on pages. Unlocking one sets editable=true, and authors can edit only editable nodes and their children. Adding and removing components needs a paragraph system (the Layout Container). Initial Content only pre-fills new pages.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer reworded: it's locked vs unlocked Structure plus a paragraph system, not 'Initial Content areas'.",
-          "src": [
-            {
-              "t": "AEM: Editable Page Templates",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/platform/templates/page-templates-editable.html?lang=en"
-            }
-          ]
-        },
-        "why": {
-          "b": "That property doesn't control which regions authors can change.",
-          "c": "The Dispatcher has nothing to do with authoring.",
-          "d": "A component's dialog edits that component; it doesn't set what's locked on a template."
-        }
-      },
-      {
-        "id": "q43",
-        "section": "S5",
-        "type": "single",
-        "stem": "An AEM author instance becomes unresponsive under load, with some requests hanging indefinitely.",
-        "q": "What is the standard diagnostic artifact to capture, and where?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Several thread dumps taken a few seconds apart"
-          },
-          {
-            "id": "b",
-            "text": "A component dialog export"
-          },
-          {
-            "id": "c",
-            "text": "The Package Manager's install history"
-          },
-          {
-            "id": "d",
-            "text": "A Content Fragment Model export"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "The server is hanging and some requests never finish — what do you grab to see what every thread is actually doing at that moment?",
-        "explain": "Adobe's thread-dump KB: request threads carry their start time in their name, so comparing dumps shows long-running requests and threads waiting on a lock. The other artifacts say nothing about hung threads.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer reworded: Adobe's KB doesn't give the Felix console path.",
-          "src": [
-            {
-              "t": "KB: AEM Thread Dump Analysis",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-16458"
-            }
-          ]
-        },
-        "why": {
-          "b": "A dialog export says nothing about hung threads.",
-          "c": "Install history doesn't show what's running right now.",
-          "d": "A model export says nothing about hung threads."
-        }
-      },
-      {
-        "id": "q44",
-        "section": "S5",
-        "type": "single",
-        "stem": "An AEM instance repeatedly crashes with OutOfMemoryError in error.log.",
-        "q": "Which diagnostic artifact specifically helps identify what's consuming memory?",
-        "options": [
-          {
-            "id": "a",
-            "text": "A heap dump, analyzed for retained objects and their sizes"
-          },
-          {
-            "id": "b",
-            "text": "A thread dump only"
-          },
-          {
-            "id": "c",
-            "text": "The dispatcher access log"
-          },
-          {
-            "id": "d",
-            "text": "The Replication Agent status page"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "The server keeps crashing with an \"out of memory\" error — what do you capture to actually see what's eating the memory?",
-        "explain": "A heap dump captures the state of every object on the JVM heap, letting you identify what's actually consuming memory. A thread dump shows what threads are doing, not memory contents, so it doesn't directly answer an OOM question.",
-        "audit": {
-          "ver": "partial",
-          "note": "Adobe's KB says to capture a heap dump when a memory problem is suspected. How to analyze it wasn't in the pages checked.",
-          "src": [
-            {
-              "t": "KB: AEM Thread Dump Analysis",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-16458"
-            }
-          ]
-        },
-        "why": {
-          "b": "A thread dump shows what threads are doing, not what's in memory.",
-          "c": "The Dispatcher log records requests, not memory use.",
-          "d": "Replication status doesn't show what's using memory."
-        }
-      },
-      {
-        "id": "q45",
-        "section": "S5",
-        "type": "single",
-        "stem": "A developer suspects an unindexed or inefficient query is slowing down a page.",
-        "q": "Where would this typically first surface as a warning?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The AEM error.log / query log, which flags traversal or slow queries"
-          },
-          {
-            "id": "b",
-            "text": "The dispatcher cache"
-          },
-          {
-            "id": "c",
-            "text": "The Replication Agent queue"
-          },
-          {
-            "id": "d",
-            "text": "The Package Manager"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You think a slow page is caused by a bad/missing search index — where would that usually show up as a warning first?",
-        "explain": "Oak logs a warning for queries that traverse the whole repository (no matching index) or run slowly — this surfaces in the standard logs before you'd reach for deeper query-performance tooling.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEM 6.5: Troubleshooting Slow Queries",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/bestpractices/troubleshooting-slow-queries"
-            }
-          ]
-        },
-        "why": {
-          "b": "The Dispatcher caches responses; it doesn't run or log queries.",
-          "c": "Replication queues carry content to Publish; they don't flag queries.",
-          "d": "Package Manager installs packages; it doesn't log queries."
-        }
-      },
-      {
-        "id": "q46",
-        "section": "S5",
-        "type": "single",
-        "stem": "A specific workflow instance appears stuck and never completes.",
-        "q": "Where should a developer look first to diagnose that specific instance?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The workflow consoles: Instances to find it, Failures for its failure details and history"
-          },
-          {
-            "id": "b",
-            "text": "The Package Manager"
-          },
-          {
-            "id": "c",
-            "text": "The Dispatcher log"
-          },
-          {
-            "id": "d",
-            "text": "CRXDE Lite's node type registry"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "One specific workflow (like an approval process) is stuck — where do you go to look at that one run and see where it's stuck?",
-        "explain": "Adobe: Tools > Workflow > Instances lists running instances; Failures shows the failure message, step and stack, with Open History, Retry Step and Terminate.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer extended with the Failures console Adobe documents.",
-          "src": [
-            {
-              "t": "AEMaaCS: Administering Workflow Instances",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/workflows-administering"
-            }
-          ]
-        },
-        "why": {
-          "b": "Package Manager has nothing to do with running workflows.",
-          "c": "Workflows run inside AEM; the Dispatcher never sees them.",
-          "d": "Node type definitions don't show workflow progress."
-        }
-      },
-      {
-        "id": "q47",
-        "section": "S5",
-        "type": "single",
-        "stem": "A component throws a 500 error, and error.log shows a long stack trace with multiple \"Caused by:\" sections.",
-        "q": "Which part of the trace usually points to the actual root cause?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The innermost/last \"Caused by:\" section, closest to where the original exception originated"
-          },
-          {
-            "id": "b",
-            "text": "Always the very first line of the entire trace"
-          },
-          {
-            "id": "c",
-            "text": "Whichever line mentions the servlet class"
-          },
-          {
-            "id": "d",
-            "text": "The timestamp only"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You get a big error with several \"Caused by:\" sections stacked on top of each other — which one is actually the real root cause?",
-        "explain": "Java exception chains wrap the original cause in outer exceptions as they propagate up; the deepest \"Caused by:\" is closest to where things actually went wrong, while the top of the trace is often just outer framework code that caught and rethrew it.",
-        "audit": {
-          "ver": "partial",
-          "note": "General Java behavior, not an Adobe topic. No Adobe page covers it.",
-          "src": [
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "b": "The top is often the outer code that caught and rethrew the exception.",
-          "c": "The servlet line is usually where the failure surfaced, not where it started.",
-          "d": "A timestamp tells you when, not why."
-        }
-      },
-      {
-        "id": "q48",
-        "section": "S3",
-        "type": "single",
-        "stem": "A Maven multi-module AEM project includes core, ui.apps, ui.content, ui.config, and an \"all\" module.",
-        "q": "What is the purpose of the \"all\" module?",
-        "options": [
-          {
-            "id": "a",
-            "text": "It aggregates the other modules into a single deployable content package"
-          },
-          {
-            "id": "b",
-            "text": "It replaces the need for ui.apps entirely"
-          },
-          {
-            "id": "c",
-            "text": "It only contains front-end assets"
-          },
-          {
-            "id": "d",
-            "text": "It is where OSGi configs must be defined instead of ui.config"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "There's an \"all\" module in the project alongside core/ui.apps/ui.content — what's it actually for?",
-        "explain": "The \"all\" module packages the other modules together into one deployable artifact — it doesn't replace any of them, it bundles them for a single deployment step.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Using the AEM Project Archetype",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"
-            }
-          ]
-        },
-        "why": {
-          "b": "It doesn't replace ui.apps; it embeds it with the other modules.",
-          "c": "It isn't front-end only; it packages every compiled module.",
-          "d": "OSGi configs still go in ui.config; all just bundles everything."
-        }
-      },
-      {
-        "id": "q49",
-        "section": "S3",
-        "type": "single",
-        "stem": "A team's code passes local review and is committed to the tracked branch in an AEMaaCS Cloud Manager pipeline.",
-        "q": "What generally has to happen before that code can reach production?",
-        "options": [
-          {
-            "id": "a",
-            "text": "It must pass automated build and Code Quality gates, then typically deploy to a staging environment before promotion to production"
-          },
-          {
-            "id": "b",
-            "text": "It deploys directly to production on every commit with no intermediate stage"
-          },
-          {
-            "id": "c",
-            "text": "Only a manual code review is required, no automated pipeline"
-          },
-          {
-            "id": "d",
-            "text": "It bypasses Cloud Manager entirely for production deployments"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "Your code just got committed and passed review — does it go straight to the live production site, or does something else have to happen first?",
-        "explain": "Cloud Manager pipelines run automated build and quality-gate checks and typically move code through non-production environments before a (often manually approved) promotion to production — commits don't go straight to production untested.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Deploying Your Code",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/deploy-code"
-            }
-          ]
-        },
-        "why": {
-          "b": "Production pipelines deploy to Stage first and promote only after validation.",
-          "c": "Cloud Manager runs automated build, code quality and test steps.",
-          "d": "Production deployments go through Cloud Manager's pipeline."
-        }
-      },
-      {
-        "id": "q50",
-        "section": "S1",
-        "type": "single",
-        "stem": "A content author wants a specific page to also be reachable at a short, memorable URL, without engaging the development team.",
-        "q": "Which mechanism fits, and why?",
-        "options": [
-          {
-            "id": "a",
-            "text": "sling:vanityPath property set directly on the page node — author-manageable per page"
-          },
-          {
-            "id": "b",
-            "text": "An entry under /etc/map — requires developer/config-managed setup"
-          },
-          {
-            "id": "c",
-            "text": "A dispatcher filter rule"
-          },
-          {
-            "id": "d",
-            "text": "A Sling Servlet registered by path"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "A content editor wants a page reachable at a short custom URL, without asking a developer — what's the author-friendly way to do that?",
-        "explain": "sling:vanityPath is set directly on the content node and is meant to be author-manageable per page. /etc/map mappings are a separate, developer-managed configuration tree typically used for broader URL structure or domain-level rewriting, not one-off per-page vanity URLs.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Dispatcher Vanity URLs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/ams/dispatcher/disp-vanity-url"
-            },
-            {
-              "t": "Apache Sling: Mappings for Resource Resolution",
-              "u": "https://sling.apache.org/documentation/the-sling-engine/mappings-for-resource-resolution.html"
-            }
-          ]
-        },
-        "why": {
-          "b": "/etc/map is a configuration tree, not something an author edits on one page.",
-          "c": "Dispatcher filters allow or block requests; they don't create new URLs for pages.",
-          "d": "A servlet is code the development team would have to write and deploy."
-        }
+        "id": "d",
+        "text": "/libs/.../teaser.html"
       }
     ],
+    "correct": [
+      "c"
+    ],
+    "plain": "Basically: if your component has no scripts of its own and just points to a core component, which of the parent's scripts actually gets used when the URL adds an extra \"flavor\" tag (selector)?",
+    "explain": "With no /apps override at all, resolution falls through to /libs via the super type chain, and within /libs the selector-specific script (teaser.compact.html) beats the generic one. (a) doesn't exist. (d) ignores the selector. (b) is wrong because a selector script does exist.",
+    "audit": {
+      "ver": "verified",
+      "note": "Sling ranks scripts that match more selectors higher. With no /apps script at all, both candidates sit under /libs, so the selector script wins.",
+      "src": [
+        {
+          "t": "Apache Sling: URL to Script Resolution",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/the-sling-engine/url-to-script-resolution.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "There's no teaser.html under /apps at all, so this script doesn't exist.",
+      "b": "A matching script does exist: teaser.compact.html under /libs, reached through the supertype.",
+      "d": "It exists, but it ignores the 'compact' selector. Sling prefers the script that matches more selectors."
+    }
+  },
+  {
+    "id": "q2",
+    "section": "S2",
+    "type": "single",
+    "stem": "Both /apps/myproject/components/list/list.html and /libs/foundation/components/list/list.html exist for the same resource type, with /apps overlaying /libs.",
+    "q": "What happens to the /libs script at render time?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The one with the later file-system timestamp wins"
+      },
+      {
+        "id": "b",
+        "text": "Only /apps renders; /libs is fully shadowed"
+      },
+      {
+        "id": "c",
+        "text": "Both scripts run and their output is merged"
+      },
+      {
+        "id": "d",
+        "text": "AEM alternates between them per request"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "If you have your own version of a script and AEM's built-in one exists too, does AEM run both and blend the output, or does yours just take over completely?",
+    "explain": "Script-level resolution is shadowing, not merging — first match under the search path (/apps before /libs) wins outright and the other script never executes. This is distinct from dialog inheritance via the Sling Resource Merger, which does merge.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Sling Resource Merger",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/sling-resource-merger"
+        },
+        {
+          "t": "Apache Sling: URL to Script Resolution",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/the-sling-engine/url-to-script-resolution.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "Timestamps play no part. The search path order (/apps first) decides.",
+      "c": "Scripts don't merge. Merging is what the Sling Resource Merger does for dialogs, not script resolution.",
+      "d": "Resolution is deterministic: /apps comes before /libs in the search path on every request."
+    }
+  },
+  {
+    "id": "q3",
+    "section": "S2",
+    "type": "single",
+    "stem": "An HTL component reads a request parameter and must output it inside an href attribute.",
+    "q": "Which HTL display context is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "html"
+      },
+      {
+        "id": "b",
+        "text": "attribute"
+      },
+      {
+        "id": "c",
+        "text": "text"
+      },
+      {
+        "id": "d",
+        "text": "uri"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "You're printing a web address inside an <a href=...> tag — which \"safety mode\" should HTL use so the link doesn't break or become an injection risk?",
+    "explain": "uri validates the URI and outputs nothing if validation fails, and HTL applies it to href and src automatically unless you set another context. text escapes but doesn't validate a URL. html and attribute are for other places.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation tightened to the spec's wording.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "html is for markup output, not a link target.",
+      "b": "attribute is for general attribute values; href gets the uri context, which validates the URL.",
+      "c": "text escapes the value but doesn't validate it as a URL."
+    }
+  },
+  {
+    "id": "q4",
+    "section": "S2",
+    "type": "single",
+    "stem": "A developer wants a Sling Model field to be populated only when present, with no exception thrown if it's missing, and this should apply to every field in the class by default.",
+    "q": "Where is this declared?",
+    "options": [
+      {
+        "id": "a",
+        "text": "defaultInjectionStrategy on the class's @Model annotation"
+      },
+      {
+        "id": "b",
+        "text": "An OSGi config for the Sling Models bundle that sets a global default"
+      },
+      {
+        "id": "c",
+        "text": "It can't be set class-wide; injection strategy is a per-field setting"
+      },
+      {
+        "id": "d",
+        "text": "On each field individually, by adding the @Optional annotation"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "How do you tell a whole class of Java fields \"it's fine if some of these are missing, don't throw an error\" instead of doing it one field at a time?",
+    "explain": "@Model(defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL) sets the default for every field. A field that must still be present opts back in with @Required or injectionStrategy = REQUIRED. There's no OSGi switch for this, and @Optional is per field.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation fixed: it named a non-existent @Injected annotation.",
+      "src": [
+        {
+          "t": "WKND tutorial: Custom Component (Adobe)",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/custom-component"
+        },
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        },
+        {
+          "t": "Sling Models @ValueMapValue javadoc",
+          "u": "https://sling.apache.org/apidocs/sling14/org/apache/sling/models/annotations/injectorspecific/ValueMapValue.html"
+        }
+      ]
+    },
+    "why": {
+      "b": "There's no Sling Models OSGi switch for this; it's set in code on @Model.",
+      "c": "It can: defaultInjectionStrategy on @Model is exactly the class-level setting.",
+      "d": "That works, but it's per field. The question asks for one class-wide default."
+    }
+  },
+  {
+    "id": "q5",
+    "section": "S2",
+    "type": "single",
+    "stem": "A retailer needs the same \"how it's made\" story reused across the US site, a partner microsite, and a native app, with layout/branding differing per placement but the underlying content staying in sync.",
+    "q": "Which AEM feature fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Content Fragment"
+      },
+      {
+        "id": "b",
+        "text": "Experience Fragment"
+      },
+      {
+        "id": "c",
+        "text": "Live Copy (MSM)"
+      },
+      {
+        "id": "d",
+        "text": "Client Library"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You need the same content story reused across different sites/apps but wearing different clothes each time (layout differs per placement) — which building block is made for that?",
+    "explain": "Adobe defines Content Fragments as presentation-agnostic: the channel owns the layout and design, so each placement styles the same content its own way while the content stays in one place. Experience Fragments carry content and layout and are used 'as is'. Live Copy syncs pages and sites, and a clientlib is CSS/JS.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer changed from Experience Fragment to Content Fragment.",
+      "src": [
+        {
+          "t": "Content Fragments and Experience Fragments",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/sites/content-fragments/understand-content-fragments-and-experience-fragments"
+        }
+      ]
+    },
+    "why": {
+      "b": "Experience Fragments carry content and layout and are used 'as is'. The stem needs layout to differ per placement.",
+      "c": "Live Copy syncs pages and site structure from a blueprint, not reusable cross-channel content.",
+      "d": "A clientlib is CSS/JS, not content."
+    }
+  },
+  {
+    "id": "q6",
+    "section": "S2",
+    "type": "single",
+    "stem": "A developer needs to enable a custom component for authoring within a specific page template, without affecting other templates that share the same components.",
+    "q": "Where does this get configured?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The component's cq:componentGroup property in .content.xml"
+      },
+      {
+        "id": "b",
+        "text": "The Layout Container policy on that template"
+      },
+      {
+        "id": "c",
+        "text": "The component's dialog.xml, listing the templates it allows"
+      },
+      {
+        "id": "d",
+        "text": "The Dispatcher farm config for that template's pages"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You want a custom component to show up as an option on only one specific page template, not every template that could use it — where do you flip that switch?",
+    "explain": "Component availability per-template is controlled through the Layout Container's policy (Allowed Components) on that template — this is template-scoped. componentGroup only controls where it appears in the component browser, not whether it's allowed.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Using Core Components",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
+        },
+        {
+          "t": "AEM: Editable Page Templates",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/platform/templates/page-templates-editable.html?lang=en"
+        }
+      ]
+    },
+    "why": {
+      "a": "componentGroup only sorts the component into a group; it doesn't allow it on a template. (The property is also just componentGroup.)",
+      "c": "The dialog defines the component's fields, not where it's allowed.",
+      "d": "The Dispatcher handles caching and filtering, not authoring."
+    }
+  },
+  {
+    "id": "q7",
+    "section": "S1",
+    "type": "single",
+    "stem": "A developer needs one OSGi configuration per instance of a reusable service — e.g., one config per external API endpoint the service talks to — where each instance can be added/removed independently at runtime.",
+    "q": "Which configuration type fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Factory Configuration"
+      },
+      {
+        "id": "b",
+        "text": "A repoinit script"
+      },
+      {
+        "id": "c",
+        "text": "A single Managed Service config"
+      },
+      {
+        "id": "d",
+        "text": "A bundle-level MANIFEST property"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You need several separate, independently-managed copies of the same kind of settings (like one per API you talk to) inside OSGi — what's that pattern called?",
+    "explain": "Factory Configurations allow multiple independent instances of the same config PID, each producing its own service instance — exactly the \"one config per endpoint\" pattern. A Managed Service config is a single instance.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Configuring OSGi",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/implementing/deploying/configuring-osgi.html"
+        }
+      ]
+    },
+    "why": {
+      "b": "repoinit creates users, paths and ACLs, not service configurations.",
+      "c": "A Managed Service config is a single instance. You need one per endpoint.",
+      "d": "A MANIFEST property is bundle metadata, not runtime configuration."
+    }
+  },
+  {
+    "id": "q8",
+    "section": "S1",
+    "type": "single",
+    "stem": "A team built CSS-based style variants for a component and wants content authors to pick from them in the dialog, scoped to how that component is policy-configured per site section.",
+    "q": "Where should the style options be registered?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Allowed Styles on the main Layout Container policy"
+      },
+      {
+        "id": "b",
+        "text": "Default CSS Classes field on the component's own policy"
+      },
+      {
+        "id": "c",
+        "text": "Allowed Styles (group/style pairs) on the component's policy"
+      },
+      {
+        "id": "d",
+        "text": "Default CSS Classes field on the page policy of the template"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You built some CSS look-and-feel options and want editors to pick between them in the sidebar — where do those choices actually get registered?",
+    "explain": "Style System variants that authors choose between belong in Allowed Styles on the component's own policy, grouped by Group Name with individual Style Names — this is what populates the Styles tab in the dialog. Default CSS Classes applies one fixed class with no author choice.",
+    "audit": {
+      "ver": "partial",
+      "note": "Allowed Styles (group name, style name, CSS classes) is confirmed. Default CSS Classes wasn't on the pages checked.",
+      "src": [
+        {
+          "t": "AEMaaCS: Style System",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/authoring/page-editor/style-system"
+        },
+        {
+          "t": "Using Core Components",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
+        }
+      ]
+    },
+    "why": {
+      "a": "The Layout Container's policy styles the container, not this component.",
+      "b": "Right policy, wrong field: Default CSS Classes are always applied, with no author choice.",
+      "d": "Default CSS Classes give authors no choice, and the page policy isn't the component's policy."
+    }
+  },
+  {
+    "id": "q9",
+    "section": "S1",
+    "type": "single",
+    "stem": "On AEMaaCS, a developer wants DEBUG output for the package com.example.feed to show up in the logs downloaded from Cloud Manager.",
+    "q": "Which configuration works?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Sling logger config in ui.config for com.example.feed at DEBUG, writing to logs/error.log"
+      },
+      {
+        "id": "b",
+        "text": "A Sling logger config in ui.config for com.example.feed at DEBUG, writing to logs/feed.log"
+      },
+      {
+        "id": "c",
+        "text": "A node under /var/log/feed that sets the package's level to DEBUG"
+      },
+      {
+        "id": "d",
+        "text": "Editing sling.properties on the Author pod to add a DEBUG logger"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "On the cloud version, you want extra logging for your own code to show up in the logs you download. Where does that output have to go?",
+    "explain": "Adobe: AEMaaCS doesn't support custom log files, and Java logs are only accessible when written to error.log. You still add a logger config for your package, pointed at logs/error.log. (b) works on 6.5 but the file is unreachable on AEMaaCS. (c) and (d) don't configure logging.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Rewritten: AEMaaCS doesn't support custom log files.",
+      "src": [
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "b": "Works on 6.5, but AEMaaCS doesn't support custom log files. Only output written to error.log is accessible.",
+      "c": "A repository node doesn't configure logging.",
+      "d": "You don't edit files on AEMaaCS pods; configuration ships as code."
+    }
+  },
+  {
+    "id": "q10",
+    "section": "S3",
+    "type": "single",
+    "stem": "A developer is defining a version number that both the core and ui.apps modules need to reference consistently.",
+    "q": "Where should that property be declared in a standard AEM Maven multi-module project?",
+    "options": [
+      {
+        "id": "a",
+        "text": "<properties> in the parent (root) pom.xml"
+      },
+      {
+        "id": "b",
+        "text": "<properties> in ui.apps/pom.xml only"
+      },
+      {
+        "id": "c",
+        "text": "A separate properties.xml file"
+      },
+      {
+        "id": "d",
+        "text": "<properties> in core/pom.xml only"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You've got a version number both your Java module and your content-package module need — where's the one place to define it so both see it?",
+    "explain": "Properties meant to be shared/inherited across modules belong in the parent pom's <properties> section — child modules inherit it automatically. Declaring it in one child module doesn't make it visible to siblings.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Using the AEM Project Archetype",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"
+        }
+      ]
+    },
+    "why": {
+      "b": "Same problem: a child's properties don't reach the other modules.",
+      "c": "Maven has no separate properties.xml convention; shared properties go in the parent pom.",
+      "d": "A property declared in one child module isn't visible to its siblings."
+    }
+  },
+  {
+    "id": "q11",
+    "section": "S3",
+    "type": "single",
+    "stem": "A developer generates a project from the AEM Project Archetype with frontendModule=general.",
+    "q": "What does that produce?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Dispatcher configuration module, with farms and filters for the site"
+      },
+      {
+        "id": "b",
+        "text": "A Webpack-based ui.frontend module that builds CSS/JS into clientlibs"
+      },
+      {
+        "id": "c",
+        "text": "A React single-page app in ui.frontend, wired to the SPA Editor"
+      },
+      {
+        "id": "d",
+        "text": "A second Java bundle that holds front-end Sling Models and servlets"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You create a project with Adobe's generator and pick the 'general' front-end option. What do you get?",
+    "explain": "Adobe describes the general ui.frontend as a Webpack-based front-end build. Version note: older archetype releases also accepted react and angular, but the current archetype lists only general or none. Dispatcher config is its own module, and Java code goes in core.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Rewritten: the current archetype only offers frontendModule general or none.",
+      "src": [
+        {
+          "t": "Using the AEM Project Archetype",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"
+        },
+        {
+          "t": "AEM Project Archetype (Adobe GitHub)",
+          "u": "https://github.com/Adobe/aem-project-archetype"
+        }
+      ]
+    },
+    "why": {
+      "a": "Dispatcher config is its own module, unrelated to frontendModule.",
+      "c": "general is the Webpack front-end build. SPA options were separate values in older archetypes, and the current one offers only general or none.",
+      "d": "Java code goes in core; ui.frontend is a front-end build."
+    }
+  },
+  {
+    "id": "q12",
+    "section": "S3",
+    "type": "single",
+    "stem": "In an archetype-based project, a developer needs a Publish-only OSGi configuration.",
+    "q": "Which module should it go in?",
+    "options": [
+      {
+        "id": "a",
+        "text": "ui.apps"
+      },
+      {
+        "id": "b",
+        "text": "ui.content"
+      },
+      {
+        "id": "c",
+        "text": "core"
+      },
+      {
+        "id": "d",
+        "text": "ui.config"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "You need a setting that only applies on Publish. Which part of the project holds settings like that?",
+    "explain": "Adobe: ui.config contains the runmode-specific OSGi configs (for example osgiconfig/config.publish). core is the Java bundle, ui.apps holds components, templates and clientlibs, and ui.content holds content.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Rewritten: the original item's 'style against rendered markup' setup isn't described in Adobe's archetype docs.",
+      "src": [
+        {
+          "t": "Using the AEM Project Archetype",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"
+        }
+      ]
+    },
+    "why": {
+      "a": "ui.apps holds components, templates and clientlibs. Runmode-specific configs go in ui.config.",
+      "b": "ui.content holds content, not OSGi configs.",
+      "c": "core is the Java bundle, not where configs live."
+    }
+  },
+  {
+    "id": "q13",
+    "section": "S4",
+    "type": "single",
+    "stem": "In AEM as a Cloud Service, a client needs a feature that explicitly clears specific cached resources from the Dispatcher cache on demand, from within custom application code.",
+    "q": "What is the preferred approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A custom servlet that opens a raw HTTP connection to the Dispatcher"
+      },
+      {
+        "id": "b",
+        "text": "Sling Content Distribution (SCD) invalidation, triggered from Author"
+      },
+      {
+        "id": "c",
+        "text": "Restarting the publish instance"
+      },
+      {
+        "id": "d",
+        "text": "The Replication API invoking the publish Dispatcher flush replication agent"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You need a 'clear this cached page now' feature on the cloud version. Which way does Adobe prefer?",
+    "explain": "Adobe's AEMaaCS replication doc lists two ways to invalidate explicitly: SCD invalidation from Author (the preferred method), or the Replication API invoking the publish Dispatcher flush agent. So (d) works but isn't the preferred answer. Raw HTTP calls and restarts aren't supported patterns.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer changed: Adobe's preferred method is SCD invalidation; the flush agent is the alternative.",
+      "src": [
+        {
+          "t": "AEMaaCS: Replication",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/replication"
+        }
+      ]
+    },
+    "why": {
+      "a": "Not a supported pattern; the documented options both go through AEM.",
+      "c": "Restarting doesn't target specific cached resources, and it isn't a supported invalidation method.",
+      "d": "It works, but Adobe lists it as the alternative. The preferred method is SCD invalidation."
+    }
+  },
+  {
+    "id": "q14",
+    "section": "S4",
+    "type": "single",
+    "stem": "On AEM 6.5, a developer adds a new property to an existing Lucene index definition. Existing content must become searchable by that property too.",
+    "q": "What makes Oak rebuild the index over existing content?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing; changes to an existing definition apply to old content automatically"
+      },
+      {
+        "id": "b",
+        "text": "Restart only the author instance"
+      },
+      {
+        "id": "c",
+        "text": "Set reindex=true on the index definition node"
+      },
+      {
+        "id": "d",
+        "text": "Delete /oak:index and recreate it by hand"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You changed an existing search index and old content needs to be indexed by the new rule. What do you flip?",
+    "explain": "Adobe 6.5: setting reindex to true triggers a full content reindex. A brand-new index is populated on deployment, but a changed one isn't rebuilt by itself. Restarts don't reindex, and deleting /oak:index removes every index. On AEMaaCS you deploy a new versioned definition instead.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Rewritten: Adobe says a new index is populated on deployment; reindex=true is for changing an existing one.",
+      "src": [
+        {
+          "t": "AEM 6.5: Oak Queries and Indexing",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/queries-and-indexing"
+        },
+        {
+          "t": "AEM 6.5: Troubleshooting Slow Queries",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/bestpractices/troubleshooting-slow-queries"
+        }
+      ]
+    },
+    "why": {
+      "a": "Only a brand-new index is populated on deployment. A changed definition needs reindex=true to cover old content.",
+      "b": "Restarting doesn't reindex.",
+      "d": "/oak:index holds every index definition; deleting it removes all of them."
+    }
+  },
+  {
+    "id": "q15",
+    "section": "S4",
+    "type": "multi",
+    "stem": "On AEM 6.5, content published from Author isn't appearing on Publish, and the replication queue keeps growing.",
+    "q": "Which two checks are appropriate first steps? (Choose two.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Check whether the agent's queue shows a blocked status"
+      },
+      {
+        "id": "b",
+        "text": "Clear the browser cache on the author instance"
+      },
+      {
+        "id": "c",
+        "text": "Rename the affected content pages"
+      },
+      {
+        "id": "d",
+        "text": "Confirm the target Publish instance is running and responding"
+      },
+      {
+        "id": "e",
+        "text": "Reinstall the AEM SDK"
+      }
+    ],
+    "correct": [
+      "a",
+      "d"
+    ],
+    "plain": "On 6.5, published pages aren't showing up live and the queue keeps growing. What are the two first things to check?",
+    "explain": "Adobe's replication troubleshooting checks whether items are queuing and whether the queue shows blocked, then whether the Publish instance is running or unresponsive. The other options don't touch replication.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Options reworded to Adobe's documented first checks.",
+      "src": [
+        {
+          "t": "AEM 6.5: Troubleshooting Replication",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/troubleshoot-rep"
+        }
+      ]
+    },
+    "why": {
+      "a": "Correct: Adobe's troubleshooting checks whether the queue shows a blocked status.",
+      "b": "The author's browser cache doesn't affect replication to Publish.",
+      "c": "Page names have nothing to do with a growing replication queue.",
+      "d": "Correct: a blocked queue often means the Publish instance isn't running or responding.",
+      "e": "Reinstalling doesn't touch replication, and it's an action before you have evidence."
+    }
+  },
+  {
+    "id": "q16",
+    "section": "S5",
+    "type": "single",
+    "stem": "A page that exists and is published returns 404 through the Dispatcher, but loads when requested directly from the Publish instance.",
+    "q": "Where do you look first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "audit.log on Publish, for the request that returned the 404"
+      },
+      {
+        "id": "b",
+        "text": "The Dispatcher log, for a 'blocked' entry and the filter rule"
+      },
+      {
+        "id": "c",
+        "text": "error.log on Author, for a resolution failure on that page"
+      },
+      {
+        "id": "d",
+        "text": "The workflow log, for a stuck activation of the page"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "A real, published page returns 'not found' through the cache server but works when you go straight to Publish. Which log do you check?",
+    "explain": "Adobe: requests the /filter doesn't accept are sent back with a 404, and the Dispatcher log shows them as blocked along with the matching rule. audit.log records changes, and Author's error.log never sees a Publish request.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Rewritten: Dispatcher filter blocks return 404, not 403.",
+      "src": [
+        {
+          "t": "Dispatcher: Configure AEM Dispatcher",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
+        },
+        {
+          "t": "KB: Dispatcher filter rules blocking requests",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-34606"
+        }
+      ]
+    },
+    "why": {
+      "a": "audit.log records who changed things, not blocked requests.",
+      "c": "Author's error.log never sees a Publish request.",
+      "d": "Workflows aren't involved in serving the page."
+    }
+  },
+  {
+    "id": "q17",
+    "section": "S5",
+    "type": "single",
+    "stem": "In AEM as a Cloud Service, publish runs as multiple ephemeral, auto-scaled pods behind a load balancer. A specific request failed intermittently and a developer needs to trace it.",
+    "q": "Where should the developer look?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Package Manager UI, which lists recent requests per installed package"
+      },
+      {
+        "id": "b",
+        "text": "The Dispatcher's local disk cache, where each served request is kept"
+      },
+      {
+        "id": "c",
+        "text": "The error.log on whichever single publish pod is currently reachable"
+      },
+      {
+        "id": "d",
+        "text": "Cloud Manager's Download Logs or tail-logs, which merge all pods' logs"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "Your cloud site runs on several interchangeable server copies at once, and one of them threw an error — where do you actually go to find it?",
+    "explain": "Adobe: AEMaaCS logs are consolidated into one log per service even when different pods write them, and each line carries a pod ID. One pod's view can miss the request.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Option reworded: there's no 'Log Viewer'; Adobe documents Download Logs and the aio CLI.",
+      "src": [
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "a": "Package Manager installs packages; it doesn't show request logs.",
+      "b": "The cache holds cached files, not request logs.",
+      "c": "One pod's log can miss the request; it may have landed on another pod."
+    }
+  },
+  {
+    "id": "q18",
+    "section": "S1",
+    "type": "single",
+    "stem": "A developer disabled a component via OSGi (removed its service registration) and needs to confirm it via the Felix Web Console.",
+    "q": "Which console view shows a runtime-registered service and its state?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Components tab"
+      },
+      {
+        "id": "b",
+        "text": "Package Manager"
+      },
+      {
+        "id": "c",
+        "text": "The Bundle Resource Provider tab"
+      },
+      {
+        "id": "d",
+        "text": "CRXDE Lite"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You turned a piece of backend code off through the admin console — which tab actually confirms it's really off?",
+    "explain": "The Components tab (Declarative Services) lists registered OSGi components with their state (active/disabled/unsatisfied) and lets you enable/disable them directly. Bundle Resource Provider is unrelated — it exposes bundle-embedded resources to the resource resolver.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Debugging AEM SDK: OSGi web console",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-sdk/osgi-web-consoles"
+        }
+      ]
+    },
+    "why": {
+      "b": "Package Manager installs content packages; it doesn't show OSGi component state.",
+      "c": "Bundle Resource Provider exposes resources packed inside bundles; it doesn't show component state.",
+      "d": "CRXDE Lite browses the repository, not runtime OSGi services."
+    }
+  },
+  {
+    "id": "q19",
+    "section": "S2",
+    "type": "single",
+    "gapTopic": "cfm",
+    "stem": "A developer needs to programmatically read structured fields (e.g., a \"headline\" text field, an image reference) from a Content Fragment inside a servlet.",
+    "q": "Which API is the correct fit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The general Asset API only, reading the fragment as an asset"
+      },
+      {
+        "id": "b",
+        "text": "The Content Fragment API (com.adobe.cq.dam.cfm)"
+      },
+      {
+        "id": "c",
+        "text": "The Replication API, which returns the published fragment's data"
+      },
+      {
+        "id": "d",
+        "text": "Direct JCR traversal of the fragment's nodes with PropertyIterator"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You've got structured content (a headline field, an image field) in a Content Fragment and need to read those fields in your own Java code — which toolkit is built for that?",
+    "explain": "The Content Fragment API is purpose-built to read a fragment's model-defined elements/fields programmatically. The Asset API is for DAM asset metadata generally, not fragment-specific structured fields.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Customizing Content Fragments (API)",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/configuring-and-extending/content-fragments-customizing"
+        }
+      ]
+    },
+    "why": {
+      "a": "The Asset API handles DAM assets in general, not a fragment's model-defined elements.",
+      "c": "The Replication API publishes content; it doesn't read fragment fields.",
+      "d": "Adobe recommends the server-side Content Fragment API over reading the content structure directly."
+    }
+  },
+  {
+    "id": "q20",
+    "section": "S2",
+    "type": "single",
+    "gapTopic": "spa",
+    "stem": "A React component in a SPA Editor-integrated app needs to be author-editable in-context, with its content driven by AEM.",
+    "q": "What must the component do to participate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disable server-side rendering so AEM can inject the editable overlay"
+      },
+      {
+        "id": "b",
+        "text": "Use MapTo to bind it to a resource type in the page model JSON"
+      },
+      {
+        "id": "c",
+        "text": "Rely exclusively on the GraphQL endpoint for the component's content"
+      },
+      {
+        "id": "d",
+        "text": "Use only client-side routing, with the content bundled in the app"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You're building a React page AEM authors need to click into and edit directly — what has to be wired up so AEM knows which component maps to which content?",
+    "explain": "The SPA Editor SDK maps JSON nodes in the AEM page model to React/Angular components via MapTo against a resource type — that's what makes the component both content-driven and in-context editable. Currency note: Adobe now lists the SPA Editor as deprecated for new projects (still supported for existing ones), steering new work toward the Universal Editor — know the mechanism for the exam, but don't start a new project on it.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Map SPA components to AEM components",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-with-aem-headless/spa-editor/react/map-components"
+        },
+        {
+          "t": "AEMaaCS: SPA Editor Deprecation",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/hybrid/spa-editor-deprecation"
+        }
+      ]
+    },
+    "why": {
+      "a": "Server-side rendering isn't what makes a component editable; MapTo is.",
+      "c": "GraphQL is the headless delivery path, not SPA Editor in-context editing.",
+      "d": "With no AEM integration there's nothing for authors to edit in context."
+    }
+  },
+  {
+    "id": "q21",
+    "section": "S2",
+    "type": "single",
+    "gapTopic": "graphql",
+    "stem": "A mobile app needs specific fields from a set of Content Fragments, fetched efficiently, with the query definition stored and reused server-side rather than sent raw each time.",
+    "q": "Which approach fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Sling Model Exporter, called on each fragment's .model.json"
+      },
+      {
+        "id": "b",
+        "text": "A JCR-SQL2 query saved and run from the Query Builder debugger"
+      },
+      {
+        "id": "c",
+        "text": "The Query Builder JSON servlet with a saved predicate set"
+      },
+      {
+        "id": "d",
+        "text": "A persisted GraphQL query via /graphql/execute.json"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "A mobile app needs specific fields pulled efficiently, and you want the request reusable/cacheable server-side rather than typed fresh each time — what's that approach?",
+    "explain": "Adobe: persisted queries are stored on the server and run with a GET to /graphql/execute.json/<config>/<query>, so responses can be cached at the Dispatcher and CDN. That's why Adobe recommends them over ad hoc POST queries.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation tightened to Adobe's reasoning.",
+      "src": [
+        {
+          "t": "AEMaaCS: Persisted GraphQL queries",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/headless/graphql-api/persisted-queries"
+        }
+      ]
+    },
+    "why": {
+      "a": "The Sling Model Exporter outputs a component's JSON, not a stored query over fragments.",
+      "b": "JCR-SQL2 isn't stored server-side or cacheable the way persisted queries are.",
+      "c": "Query Builder searches the repository; it isn't a stored, reusable query for Content Fragment fields."
+    }
+  },
+  {
+    "id": "q22",
+    "section": "S2",
+    "type": "single",
+    "gapTopic": "i18n",
+    "stem": "A component needs to output a translated label based on the current page's language root.",
+    "q": "Which HTL mechanism is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The i18n global object / @ i18n expression option"
+      },
+      {
+        "id": "b",
+        "text": "A Query Builder lookup against the dictionary"
+      },
+      {
+        "id": "c",
+        "text": "Translation handled only inside the Sling Model, never in HTL"
+      },
+      {
+        "id": "d",
+        "text": "Hardcoded strings switched with Java if/else per locale"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You need a label on the page to automatically show up in the visitor's language — what's the built-in way to do that instead of hardcoding text?",
+    "explain": "HTL's i18n option translates the string. Adobe's i18n docs say the language comes from the user's account preference or the locale of the requested page. Dictionaries are Sling i18n nodes (mix:language with jcr:language) found by search, wherever they're stored. Hand-written locale branching isn't the mechanism.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation fixed: the old one claimed dictionaries live under /apps or /conf.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        },
+        {
+          "t": "AEMaaCS: Internationalizing UI Strings",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/configuring-and-extending/internationalization/dev"
+        },
+        {
+          "t": "Apache Sling: i18n support",
+          "u": "https://sling.apache.org/documentation/bundles/internationalization-support-i18n.html"
+        }
+      ]
+    },
+    "why": {
+      "b": "Dictionaries are found by Sling i18n automatically; you don't query them yourself.",
+      "c": "HTL has its own i18n option, so translation isn't confined to the model.",
+      "d": "Hand-written locale branching isn't the mechanism; HTL's i18n option looks up the dictionary."
+    }
+  },
+  {
+    "id": "q23",
+    "section": "S1",
+    "type": "single",
+    "gapTopic": "repoinit",
+    "stem": "A developer needs a service user created with specific ACLs, applied before any content packages install as part of deployment.",
+    "q": "Where is this defined?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Inside the package's filter.xml, with the user and ACL paths listed"
+      },
+      {
+        "id": "b",
+        "text": "A repoinit script in a RepositoryInitializer OSGi config"
+      },
+      {
+        "id": "c",
+        "text": "Manually in useradmin, once the deployment has finished"
+      },
+      {
+        "id": "d",
+        "text": "Inside the component's dialog.xml, as a hidden service-user field"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "Before any content installs, you need a service account created with specific permissions, ready to go — what script handles that?",
+    "explain": "Adobe's service-user tutorial creates the user and its ACLs with a repoinit script in an OSGi config. Sling runs repoinit while it sets up the repository, before the repository service is registered, so the user exists before other code uses the repository. Manual setup isn't reproducible.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer reworded: repoinit ships as an OSGi config, not 'bundle provisioning'.",
+      "src": [
+        {
+          "t": "AEMaaCS: Service Users (tutorial)",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/developing/advanced/service-users"
+        },
+        {
+          "t": "Apache Sling: Repository Initialization",
+          "u": "https://sling.apache.org/documentation/bundles/repository-initialization.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "filter.xml only controls which paths a package covers; it creates nothing.",
+      "c": "Manual setup isn't reproducible, and it happens after deployment, not before.",
+      "d": "A dialog defines authoring fields; it can't create users or ACLs."
+    }
+  },
+  {
+    "id": "q24",
+    "section": "S1",
+    "type": "single",
+    "gapTopic": "cloudmanager",
+    "stem": "A code commit fails the Cloud Manager pipeline at the Code Quality stage.",
+    "q": "What is the most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A missing OSGi bundle at runtime that leaves services unsatisfied"
+      },
+      {
+        "id": "b",
+        "text": "A DNS misconfiguration on the environment's custom domain"
+      },
+      {
+        "id": "c",
+        "text": "An expired SSL certificate on the environment's custom domain"
+      },
+      {
+        "id": "d",
+        "text": "A Critical quality gate failing, such as Security below B"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "Your code got rejected by the pipeline before it even reached a real environment — what kind of automated check is probably why?",
+    "explain": "Adobe: code quality testing runs SonarQube plus OakPAL. Critical issues (Security rating below B, Reliability below D) fail the pipeline immediately; Important ones pause it for an override. Runtime and infrastructure problems aren't checked here.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer reworded to Adobe's gate terms.",
+      "src": [
+        {
+          "t": "Cloud Manager: Code Quality Testing",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/test-results/code-quality-testing.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "Code quality runs before deployment, so runtime bundle problems aren't checked here.",
+      "b": "DNS is infrastructure; the code quality step scans code.",
+      "c": "SSL certificates are infrastructure; the code quality step scans code."
+    }
+  },
+  {
+    "id": "q25",
+    "section": "S3",
+    "type": "single",
+    "gapTopic": "testing",
+    "stem": "A developer wants to unit test a Sling Model's logic without deploying to a running AEM instance.",
+    "q": "Which tool is the standard fit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Selenium, driving the component in a headless browser"
+      },
+      {
+        "id": "b",
+        "text": "JMeter, with a test plan that calls the model's JSON"
+      },
+      {
+        "id": "c",
+        "text": "AEM Mocks (io.wcm.testing) with JUnit"
+      },
+      {
+        "id": "d",
+        "text": "Postman, with a collection that calls the model's JSON"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You want to test your Java logic without spinning up a whole AEM server for one test — what's the standard toolkit?",
+    "explain": "AEM Mocks (built on Sling Mocks) simulates a minimal resource/request context in-memory so Sling Models, servlets, and similar classes can be unit tested with JUnit — no running instance required. The other tools are for UI, manual API, or load testing respectively, not unit tests.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "WKND tutorial: Unit Testing",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/unit-testing.html?lang=en"
+        }
+      ]
+    },
+    "why": {
+      "a": "Selenium drives a browser for UI tests and needs a running site.",
+      "b": "JMeter is for load testing.",
+      "d": "Postman sends manual API requests to a running instance."
+    }
+  },
+  {
+    "id": "q26",
+    "section": "S3",
+    "type": "single",
+    "gapTopic": "querybuilder",
+    "stem": "A Query Builder query behind a paginated list is slow because it counts every match to report a total.",
+    "q": "Which setting addresses that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "p.guessTotal on the Query Builder query"
+      },
+      {
+        "id": "b",
+        "text": "Setting reindex=true on the matching index"
+      },
+      {
+        "id": "c",
+        "text": "Raising the Dispatcher cache level"
+      },
+      {
+        "id": "d",
+        "text": "Rewriting it in JCR-SQL2 and adding guessTotal there"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "A search behind a paged list is slow because it counts every result for the total. What setting stops the counting?",
+    "explain": "Adobe's slow-query guide: guessTotal stops Query Builder from counting every result, and it doesn't apply to JCR-SQL2 or XPath. Reindexing and Dispatcher settings don't change result counting.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Rewritten: Adobe's docs don't back the old 'JCR-SQL2 joins are more efficient' claim.",
+      "src": [
+        {
+          "t": "AEM 6.5: Troubleshooting Slow Queries",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/bestpractices/troubleshooting-slow-queries"
+        }
+      ]
+    },
+    "why": {
+      "b": "Reindexing doesn't change how results are counted.",
+      "c": "Dispatcher caching doesn't change how the query counts results.",
+      "d": "guessTotal is Query Builder-specific; it doesn't apply to JCR-SQL2."
+    }
+  },
+  {
+    "id": "q27",
+    "section": "S4",
+    "type": "single",
+    "stem": "Adobe pushes a Maintenance Release to an AEMaaCS environment.",
+    "q": "What should the developer's posture be?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Apply a manual 6.5-style service pack to stay on a tested version"
+      },
+      {
+        "id": "b",
+        "text": "Re-test critical customizations against the updated environment"
+      },
+      {
+        "id": "c",
+        "text": "Manually disable the release until the team has finished testing"
+      },
+      {
+        "id": "d",
+        "text": "Nothing: Maintenance Releases never touch custom application code"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "Adobe silently patches your cloud environment — should you assume nothing could break, or is there something worth double-checking?",
+    "explain": "Even though Adobe manages and applies Maintenance Releases automatically, they carry bug fixes/security patches that can interact with customizations — verifying critical custom functionality afterward (ideally against staging first) is the responsible posture, not assuming zero impact.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: AEM Version Updates",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/deploying/aem-version-updates"
+        }
+      ]
+    },
+    "why": {
+      "a": "On AEMaaCS, Adobe applies updates through the pipeline; you don't patch it yourself.",
+      "c": "Adobe applies maintenance updates automatically; you can't opt out.",
+      "d": "Updates can affect customizations, which is why Adobe tells you to include tests for critical functionality."
+    }
+  },
+  {
+    "id": "q28",
+    "section": "S4",
+    "type": "single",
+    "stem": "In an AEM 6.5 author cluster, one instance is recognized as the cluster's leader for topology purposes.",
+    "q": "Which service handles cluster membership and the leader?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Apache Sling Discovery"
+      },
+      {
+        "id": "b",
+        "text": "Manual configuration only, with no automatic mechanism"
+      },
+      {
+        "id": "c",
+        "text": "Package Manager"
+      },
+      {
+        "id": "d",
+        "text": "The Dispatcher"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "In a cluster of author servers, one is recognized as the leader. Which built-in service handles membership and the leader?",
+    "explain": "Adobe: the Discovery Service runs on every instance, each cluster has one leader, and a new leader is chosen automatically when the old one leaves.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Stem trimmed to what Adobe documents (leader per cluster via Discovery).",
+      "src": [
+        {
+          "t": "AEM 6.5: Offloading Jobs",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-65/deploying/configuring/offloading.html?lang=en"
+        }
+      ]
+    },
+    "why": {
+      "b": "It's automatic: a new leader is chosen when the old one leaves.",
+      "c": "Package Manager installs packages; it has no role in topology.",
+      "d": "The Dispatcher caches and filters requests; it doesn't manage cluster membership."
+    }
+  },
+  {
+    "id": "q29",
+    "section": "S5",
+    "type": "single",
+    "stem": "An AEM component renders completely blank on the page. No exceptions appear in error.log, and there are no HTL errors.",
+    "q": "What is the most useful next diagnostic step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rebuild the component from scratch so the HTL and model start clean"
+      },
+      {
+        "id": "b",
+        "text": "Restart the instance so the component's bundle and scripts reload"
+      },
+      {
+        "id": "c",
+        "text": "Clear the browser cache and reload the page in a private window"
+      },
+      {
+        "id": "d",
+        "text": "Check the resource's properties in CRXDE Lite to confirm the content exists"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "A component renders as literally nothing, with no error anywhere — what's the most useful first thing to actually check?",
+    "explain": "Blank rendering with zero errors anywhere usually traces back to missing or empty content (an unset property, wrong path) rather than a code defect — checking the actual resource is a faster, more targeted diagnostic than restarting or rebuilding.",
+    "audit": {
+      "ver": "partial",
+      "note": "Reasoning item (check the content before rebuilding). No single Adobe page states this rule.",
+      "src": [
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "a": "Rebuilding before you know the cause skips the evidence step.",
+      "b": "Restarting is an action, not evidence, and blank output with no errors usually means missing content.",
+      "c": "A browser cache wouldn't produce a blank component with clean server logs."
+    }
+  },
+  {
+    "id": "q30",
+    "section": "S5",
+    "type": "single",
+    "stem": "A custom workflow process step fails intermittently under load, and the log shows JCR lock timeout exceptions.",
+    "q": "Which log would show this most directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "error.log"
+      },
+      {
+        "id": "b",
+        "text": "dispatcher log"
+      },
+      {
+        "id": "c",
+        "text": "access.log"
+      },
+      {
+        "id": "d",
+        "text": "audit.log"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "A workflow step randomly fails only under load, mentioning a \"lock timeout\" — which log would actually show that?",
+    "explain": "Lock timeout exceptions are Java exceptions raised inside the running application and are captured in error.log — access/audit/dispatcher logs don't record internal repository-level exceptions like this.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "b": "The Dispatcher log records cache and filter decisions, not repository exceptions.",
+      "c": "access.log records who requested which URL, not Java exceptions.",
+      "d": "audit.log records who changed content, not exceptions."
+    }
+  },
+  {
+    "id": "q31",
+    "section": "S1",
+    "type": "single",
+    "stem": "A developer creates a proxy for the Core Teaser and gives it its own cq:dialog with one extra field, expecting the Core dialog's fields to appear too.",
+    "q": "Where must sling:resourceSuperType be set for the dialogs to merge?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On the proxy's cq:dialog node, pointing to the Core dialog"
+      },
+      {
+        "id": "b",
+        "text": "On the proxy component node, pointing to the Core Teaser"
+      },
+      {
+        "id": "c",
+        "text": "Nowhere; dialogs never merge, so the proxy needs a full copy"
+      },
+      {
+        "id": "d",
+        "text": "On the template's structure node, pointing to the Core Teaser"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "Your copy of a core component has its own dialog, and you want the original's fields included too. Where does the 'inherit from' property go?",
+    "explain": "Adobe: to extend a component, set sling:resourceSuperType on your component's definition. The Sling Resource Merger then merges cq:dialog along the resource-type hierarchy, so your dialog defines only what it adds or changes. In Adobe's example, the dialog node carries no supertype.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer changed: sling:resourceSuperType goes on the component node, not the dialog.",
+      "src": [
+        {
+          "t": "Extend a Core Component (tutorial)",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-learn/spa-react-tutorial/extend-component.html?lang=en"
+        },
+        {
+          "t": "AEMaaCS: Sling Resource Merger",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/sling-resource-merger"
+        },
+        {
+          "t": "Using Core Components",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
+        }
+      ]
+    },
+    "why": {
+      "a": "Adobe's example sets the supertype on the component, and the dialog node carries none.",
+      "c": "Dialogs do merge, through the Sling Resource Merger along the resource-type hierarchy.",
+      "d": "Template structure has nothing to do with component inheritance."
+    }
+  },
+  {
+    "id": "q32",
+    "section": "S2",
+    "type": "single",
+    "stem": "A Sling Model field needs to be injected from a resource property whose JCR name (\"jcr:title\") differs from the Java field name (\"title\").",
+    "q": "How is this declared?",
+    "options": [
+      {
+        "id": "a",
+        "text": "@ValueMapValue(name = \"jcr:title\")"
+      },
+      {
+        "id": "b",
+        "text": "@Named alone, with no other annotation"
+      },
+      {
+        "id": "c",
+        "text": "@Inject(field = \"jcr:title\")"
+      },
+      {
+        "id": "d",
+        "text": "@PostConstruct"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "Your Java field is named \"title\" but the actual content property is \"jcr:title\" — how do you bridge that name mismatch for the injector?",
+    "explain": "@ValueMapValue accepts a name argument to point at a differently-named property. @PostConstruct is for post-injection computed logic, not property naming, and @Inject/@Named aren't the standard pairing for this in Sling Models.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Sling Models @ValueMapValue javadoc",
+          "u": "https://sling.apache.org/apidocs/sling14/org/apache/sling/models/annotations/injectorspecific/ValueMapValue.html"
+        },
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        }
+      ]
+    },
+    "why": {
+      "b": "@Named sets a name for an injection; alone it doesn't make the field injectable from the value map.",
+      "c": "@Inject has no field attribute; the name goes in @ValueMapValue's name.",
+      "d": "@PostConstruct runs a method after injection; it doesn't rename a property."
+    }
+  },
+  {
+    "id": "q33",
+    "section": "S3",
+    "type": "single",
+    "stem": "Reviewing a dispatcher.any farm config, a developer sees a /statfileslevel property set under /cache.",
+    "q": "What does this property control?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How many times the Dispatcher retries a failed request to the backend"
+      },
+      {
+        "id": "b",
+        "text": "How many folder levels up the Dispatcher checks .stat files for staleness"
+      },
+      {
+        "id": "c",
+        "text": "How many rotated Dispatcher log files are kept before the oldest is deleted"
+      },
+      {
+        "id": "d",
+        "text": "How deep the Dispatcher validates the SSL certificate chain to Publish"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "There's a dispatcher setting called statfileslevel — what does that number actually control?",
+    "explain": "/statfileslevel controls how many parent directory levels the dispatcher walks up looking for a .stat file that would mark cached content under that path as invalidated/stale.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Dispatcher: Configure AEM Dispatcher",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
+        }
+      ]
+    },
+    "why": {
+      "a": "It doesn't control retries.",
+      "c": "It doesn't control logging.",
+      "d": "It has nothing to do with SSL."
+    }
+  },
+  {
+    "id": "q34",
+    "section": "S4",
+    "type": "single",
+    "stem": "A team wants a non-production AEMaaCS Publish environment to scale down overnight to save cost.",
+    "q": "Is this something a developer configures directly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, via an OSGi configuration that sets the publish pod count"
+      },
+      {
+        "id": "b",
+        "text": "Yes, via dispatcher.any, which sets the number of backend renders"
+      },
+      {
+        "id": "c",
+        "text": "No: the AEMaaCS platform manages scaling, not developers"
+      },
+      {
+        "id": "d",
+        "text": "Yes, via a custom Sling servlet that requests more pods under load"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You want a non-prod cloud environment to spin down overnight to save money — do you configure that yourself, or does the platform handle it?",
+    "explain": "Autoscaling and capacity management in AEMaaCS are handled by the managed platform itself — a developer's job is to understand the topology exists, not to hand-tune scaling through dispatcher config, OSGi, or custom code.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Architecture",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/core-concepts/architecture.html?lang=en"
+        }
+      ]
+    },
+    "why": {
+      "a": "OSGi configs set service settings, not platform scaling.",
+      "b": "dispatcher.any configures caching and filtering, not pod counts.",
+      "d": "Custom code can't scale the platform; Adobe manages pod counts."
+    }
+  },
+  {
+    "id": "q35",
+    "section": "S2",
+    "type": "single",
+    "stem": "A developer is registering a new Sling Servlet as an OSGi component and needs requests to it to automatically respect the AEM permissions of the resource being requested.",
+    "q": "Which registration approach should be used, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Either works: both apply the same repository ACLs to the request"
+      },
+      {
+        "id": "b",
+        "text": "sling.servlet.resourceTypes: Sling applies the resource's access control"
+      },
+      {
+        "id": "c",
+        "text": "sling.servlet.paths: the servlet inherits the requested path's ACLs"
+      },
+      {
+        "id": "d",
+        "text": "Neither: permissions must always be checked inside the servlet code"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You're registering a backend endpoint (a servlet) and want it to automatically respect who's allowed to see what — which registration style makes that happen for free?",
+    "explain": "Registering by resourceType ties the servlet to a specific resource, so the Sling Engine enforces that resource's ACLs automatically — a user without read access can't invoke it. Path-based registration does not inherit any resource's ACLs the same way, which is why resourceType is the generally preferred, more secure approach.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Apache Sling: Servlets and Scripts",
+          "u": "https://sling.apache.org/documentation/the-sling-engine/servlets.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "They differ: path binding loses repository ACL control, which is why Sling recommends resource types.",
+      "c": "Backwards: Sling's docs say path-bound servlets can't be access-controlled with repository ACLs.",
+      "d": "Resource-type binding lets the repository ACLs apply, so you don't have to check by hand."
+    }
+  },
+  {
+    "id": "q36",
+    "section": "S2",
+    "type": "single",
+    "stem": "A component's client library needs a utility library's JS bundled directly into its own output, to minimize the number of HTTP requests on the page.",
+    "q": "Which clientlib property achieves this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "dependencies"
+      },
+      {
+        "id": "b",
+        "text": "categories"
+      },
+      {
+        "id": "c",
+        "text": "embed"
+      },
+      {
+        "id": "d",
+        "text": "allowProxy"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You want another library's CSS/JS squished directly into your own file (one network request) instead of loading as a separate file — which clientlib setting does that?",
+    "explain": "Adobe: embed copies the embedded code into this library's output, so one request serves both. dependencies keeps them separate, and the page links to each dependency's files. allowProxy and categories don't combine anything.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation fixed: the 'transitive' claims aren't in Adobe's docs.",
+      "src": [
+        {
+          "t": "AEMaaCS: Client-Side Libraries",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/clientlibs"
+        }
+      ]
+    },
+    "why": {
+      "a": "dependencies keeps libraries separate; the page links each one's files, so more requests.",
+      "b": "categories names the library; it doesn't bundle another one in.",
+      "d": "allowProxy lets /apps clientlibs be served from /etc.clientlibs; it doesn't combine anything."
+    }
+  },
+  {
+    "id": "q37",
+    "section": "S2",
+    "type": "single",
+    "stem": "A Sling Model needs to compute a derived field (e.g. a formatted date string) once, immediately after all injected fields have been populated.",
+    "q": "Which annotation is used for this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "@PostConstruct"
+      },
+      {
+        "id": "b",
+        "text": "@Self"
+      },
+      {
+        "id": "c",
+        "text": "@Optional"
+      },
+      {
+        "id": "d",
+        "text": "@Via"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You need a Java field calculated once, right after all the real data has loaded in — what annotation marks a method to run at exactly that moment?",
+    "explain": "@PostConstruct marks a method to run after injection completes — exactly where derived/computed fields belong. @Optional, @Via, and @Self are injection-related annotations, not post-injection lifecycle hooks.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "WKND tutorial: Custom Component (Adobe)",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/custom-component"
+        },
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        }
+      ]
+    },
+    "why": {
+      "b": "@Self injects the adaptable itself.",
+      "c": "@Optional makes a field optional; it doesn't run code after injection.",
+      "d": "@Via changes which object a field is injected from."
+    }
+  },
+  {
+    "id": "q38",
+    "section": "S2",
+    "type": "single",
+    "stem": "A developer wants each item in a list to become its own <li> element, without an extra wrapping tag repeated per item.",
+    "q": "Which HTL statement should be used?",
+    "options": [
+      {
+        "id": "a",
+        "text": "data-sly-list: keeps a single host element, repeating only its content"
+      },
+      {
+        "id": "b",
+        "text": "data-sly-use: loads the item collection and renders one element each"
+      },
+      {
+        "id": "c",
+        "text": "data-sly-test: evaluates each item and renders the element when true"
+      },
+      {
+        "id": "d",
+        "text": "data-sly-repeat: repeats the host element itself once per item"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "You're looping through a list in HTL and want each item to become its own separate <li> tag, not one <li> wrapping everything — which loop directive does that?",
+    "explain": "data-sly-repeat duplicates the element it's declared on for every item — exactly what's needed for one <li> per item. data-sly-list instead keeps a single host element and repeats only what's inside it, useful when you don't want the wrapping tag duplicated.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "data-sly-list keeps one host element and repeats only its content, so you'd get one <li> with everything inside.",
+      "b": "data-sly-use loads a model; it doesn't loop.",
+      "c": "data-sly-test shows or hides an element; it doesn't loop."
+    }
+  },
+  {
+    "id": "q39",
+    "section": "S2",
+    "type": "single",
+    "stem": "A team is setting up structured content for reuse and needs to define the schema (fields, data types) once, then create multiple content items that follow it.",
+    "q": "What defines the schema, and what is each individual content item called?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Content Fragment's dialog.xml defines the schema; items are Content Fragments"
+      },
+      {
+        "id": "b",
+        "text": "Both are Content Fragment Models: one defines the schema, the others hold content"
+      },
+      {
+        "id": "c",
+        "text": "A Content Fragment defines the schema; each item created from it is a Content Fragment Model"
+      },
+      {
+        "id": "d",
+        "text": "A Content Fragment Model defines the schema; each item created from it is a Content Fragment"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "There's a \"template\" for structured content (the fields and their types) and then the actual pieces of content built from that template — what's each one called?",
+    "explain": "A Content Fragment Model is the reusable schema definition. A Content Fragment is an individual content instance authored against that model — the same relationship as a class and its instances.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Customizing Content Fragments (API)",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/configuring-and-extending/content-fragments-customizing"
+        }
+      ]
+    },
+    "why": {
+      "a": "The schema is the Content Fragment Model, not a dialog.",
+      "b": "They're different: a model defines the structure, a fragment is one item built from it.",
+      "c": "Reversed: the model is the schema, and fragments are created from it."
+    }
+  },
+  {
+    "id": "q40",
+    "section": "S2",
+    "type": "single",
+    "stem": "A Sling Model's JSON export (via .model.json) needs a field's JSON property name to differ from the Java field name.",
+    "q": "Which annotation controls this in the exported JSON specifically?",
+    "options": [
+      {
+        "id": "a",
+        "text": "@Model(adaptables = ...)"
+      },
+      {
+        "id": "b",
+        "text": "@Optional"
+      },
+      {
+        "id": "c",
+        "text": "@ValueMapValue(name = \"customName\")"
+      },
+      {
+        "id": "d",
+        "text": "@JsonProperty(\"customName\")"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "Your Java field is called \"headline\" but you want the exported JSON to show it as \"title\" — which annotation controls the name in the JSON output specifically (not the repository property)?",
+    "explain": "@JsonProperty (Jackson) controls the name used in the exported JSON output specifically — separate from @ValueMapValue's name, which controls which repository property is read. The two solve different problems and can be combined.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Enabling JSON Export",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/components-templates/enabling-json-exporter"
+        }
+      ]
+    },
+    "why": {
+      "a": "adaptables sets what the model adapts from.",
+      "b": "@Optional is about injection, not JSON names.",
+      "c": "@ValueMapValue's name picks which repository property is read, not the JSON key."
+    }
+  },
+  {
+    "id": "q41",
+    "section": "S2",
+    "type": "single",
+    "stem": "An author on a Live Copy page wants one specific component's content to diverge permanently from the blueprint, without breaking sync for the rest of the page.",
+    "q": "What should the author do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Exclude the whole page from the Rollout Configuration"
+      },
+      {
+        "id": "b",
+        "text": "Delete the Live Copy relationship for the entire page"
+      },
+      {
+        "id": "c",
+        "text": "Break/cancel inheritance on that specific component"
+      },
+      {
+        "id": "d",
+        "text": "Convert the page to a Language Copy"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "On a page that's synced from a master page (Live Copy), you want just ONE component to stop syncing and go its own way, without breaking sync for the rest — what do you do to just that component?",
+    "explain": "MSM lets inheritance be cancelled at a granular level, down to an individual component, so just that piece stops syncing from the blueprint while the rest of the page continues to inherit normally.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Multi Site Manager and Live Copy",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/reusing-content/msm/overview"
+        }
+      ]
+    },
+    "why": {
+      "a": "Rollout configuration exclusions are site-wide settings, and the whole page would stop syncing.",
+      "b": "That ends sync for the whole page; you only want one component to diverge.",
+      "d": "A language copy is a translation structure, not a way to cancel inheritance."
+    }
+  },
+  {
+    "id": "q42",
+    "section": "S2",
+    "type": "single",
+    "stem": "A developer is building a new Editable Template and needs authors to be able to add/remove components in some regions but not others.",
+    "q": "Which template concept controls this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The component's own dialog, with fields marked locked or editable"
+      },
+      {
+        "id": "b",
+        "text": "The template's cq:allowedPaths property, listing the editable regions"
+      },
+      {
+        "id": "c",
+        "text": "The Dispatcher farm config, which filters edits to locked regions"
+      },
+      {
+        "id": "d",
+        "text": "Locking/unlocking in the template's Structure; adding needs a container"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "You're building a page template where some parts are fixed and other parts authors can change. What controls that split?",
+    "explain": "Adobe: Structure components can't be moved or deleted on pages. Unlocking one sets editable=true, and authors can edit only editable nodes and their children. Adding and removing components needs a paragraph system (the Layout Container). Initial Content only pre-fills new pages.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer reworded: it's locked vs unlocked Structure plus a paragraph system, not 'Initial Content areas'.",
+      "src": [
+        {
+          "t": "AEM: Editable Page Templates",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/platform/templates/page-templates-editable.html?lang=en"
+        }
+      ]
+    },
+    "why": {
+      "a": "A component's dialog edits that component; it doesn't set what's locked on a template.",
+      "b": "That property doesn't control which regions authors can change.",
+      "c": "The Dispatcher has nothing to do with authoring."
+    }
+  },
+  {
+    "id": "q43",
+    "section": "S5",
+    "type": "single",
+    "stem": "An AEM author instance becomes unresponsive under load, with some requests hanging indefinitely.",
+    "q": "What is the standard diagnostic artifact to capture, and where?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A component dialog export from the affected page"
+      },
+      {
+        "id": "b",
+        "text": "The Package Manager's install history"
+      },
+      {
+        "id": "c",
+        "text": "Several thread dumps a few seconds apart"
+      },
+      {
+        "id": "d",
+        "text": "A Content Fragment Model export for the site"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "The server is hanging and some requests never finish — what do you grab to see what every thread is actually doing at that moment?",
+    "explain": "Adobe's thread-dump KB: request threads carry their start time in their name, so comparing dumps shows long-running requests and threads waiting on a lock. The other artifacts say nothing about hung threads.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer reworded: Adobe's KB doesn't give the Felix console path.",
+      "src": [
+        {
+          "t": "KB: AEM Thread Dump Analysis",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-16458"
+        }
+      ]
+    },
+    "why": {
+      "a": "A dialog export says nothing about hung threads.",
+      "b": "Install history doesn't show what's running right now.",
+      "d": "A model export says nothing about hung threads."
+    }
+  },
+  {
+    "id": "q44",
+    "section": "S5",
+    "type": "single",
+    "stem": "An AEM instance repeatedly crashes with OutOfMemoryError in error.log.",
+    "q": "Which diagnostic artifact specifically helps identify what's consuming memory?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A thread dump only, taken several times a few seconds apart"
+      },
+      {
+        "id": "b",
+        "text": "The Replication Agent status page, checked for growing queues"
+      },
+      {
+        "id": "c",
+        "text": "The Dispatcher access log, filtered for slow or large responses"
+      },
+      {
+        "id": "d",
+        "text": "A heap dump, analyzed for retained objects and their sizes"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "The server keeps crashing with an \"out of memory\" error — what do you capture to actually see what's eating the memory?",
+    "explain": "A heap dump captures the state of every object on the JVM heap, letting you identify what's actually consuming memory. A thread dump shows what threads are doing, not memory contents, so it doesn't directly answer an OOM question.",
+    "audit": {
+      "ver": "partial",
+      "note": "Adobe's KB says to capture a heap dump when a memory problem is suspected. How to analyze it wasn't in the pages checked.",
+      "src": [
+        {
+          "t": "KB: AEM Thread Dump Analysis",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-16458"
+        }
+      ]
+    },
+    "why": {
+      "a": "A thread dump shows what threads are doing, not what's in memory.",
+      "b": "Replication status doesn't show what's using memory.",
+      "c": "The Dispatcher log records requests, not memory use."
+    }
+  },
+  {
+    "id": "q45",
+    "section": "S5",
+    "type": "single",
+    "stem": "A developer suspects an unindexed or inefficient query is slowing down a page.",
+    "q": "Where would this typically first surface as a warning?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Package Manager, in the install log for the deployed package"
+      },
+      {
+        "id": "b",
+        "text": "The Replication Agent queue, as a blocked item for the content"
+      },
+      {
+        "id": "c",
+        "text": "The AEM error.log, which warns about traversal queries"
+      },
+      {
+        "id": "d",
+        "text": "The Dispatcher cache, as a stale or missing cached result"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You think a slow page is caused by a bad/missing search index — where would that usually show up as a warning first?",
+    "explain": "Oak logs a warning for queries that traverse the whole repository (no matching index) or run slowly — this surfaces in the standard logs before you'd reach for deeper query-performance tooling.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEM 6.5: Troubleshooting Slow Queries",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/bestpractices/troubleshooting-slow-queries"
+        }
+      ]
+    },
+    "why": {
+      "a": "Package Manager installs packages; it doesn't log queries.",
+      "b": "Replication queues carry content to Publish; they don't flag queries.",
+      "d": "The Dispatcher caches responses; it doesn't run or log queries."
+    }
+  },
+  {
+    "id": "q46",
+    "section": "S5",
+    "type": "single",
+    "stem": "A specific workflow instance appears stuck and never completes.",
+    "q": "Where should a developer look first to diagnose that specific instance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The workflow consoles: Instances to find it, Failures for details"
+      },
+      {
+        "id": "b",
+        "text": "The Package Manager, in the install log for the workflow package"
+      },
+      {
+        "id": "c",
+        "text": "The Dispatcher log, filtered for requests to the workflow's payload"
+      },
+      {
+        "id": "d",
+        "text": "CRXDE Lite's node type registry, for the workflow's node definitions"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "One specific workflow (like an approval process) is stuck — where do you go to look at that one run and see where it's stuck?",
+    "explain": "Adobe: Tools > Workflow > Instances lists running instances; Failures shows the failure message, step and stack, with Open History, Retry Step and Terminate.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer extended with the Failures console Adobe documents.",
+      "src": [
+        {
+          "t": "AEMaaCS: Administering Workflow Instances",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/workflows-administering"
+        }
+      ]
+    },
+    "why": {
+      "b": "Package Manager has nothing to do with running workflows.",
+      "c": "Workflows run inside AEM; the Dispatcher never sees them.",
+      "d": "Node type definitions don't show workflow progress."
+    }
+  },
+  {
+    "id": "q47",
+    "section": "S5",
+    "type": "single",
+    "stem": "A component throws a 500 error, and error.log shows a long stack trace with multiple \"Caused by:\" sections.",
+    "q": "Which part of the trace usually points to the actual root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The innermost \"Caused by:\" section, nearest the original failure"
+      },
+      {
+        "id": "b",
+        "text": "The very first line of the trace, where the exception was reported"
+      },
+      {
+        "id": "c",
+        "text": "Whichever line mentions the servlet class that handled the request"
+      },
+      {
+        "id": "d",
+        "text": "The timestamp, matched against other log lines from the same second"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You get a big error with several \"Caused by:\" sections stacked on top of each other — which one is actually the real root cause?",
+    "explain": "Java exception chains wrap the original cause in outer exceptions as they propagate up; the deepest \"Caused by:\" is closest to where things actually went wrong, while the top of the trace is often just outer framework code that caught and rethrew it.",
+    "audit": {
+      "ver": "partial",
+      "note": "General Java behavior, not an Adobe topic. No Adobe page covers it.",
+      "src": [
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "b": "The top is often the outer code that caught and rethrew the exception.",
+      "c": "The servlet line is usually where the failure surfaced, not where it started.",
+      "d": "A timestamp tells you when, not why."
+    }
+  },
+  {
+    "id": "q48",
+    "section": "S3",
+    "type": "single",
+    "stem": "A Maven multi-module AEM project includes core, ui.apps, ui.content, ui.config, and an \"all\" module.",
+    "q": "What is the purpose of the \"all\" module?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It bundles the other modules into one deployable package"
+      },
+      {
+        "id": "b",
+        "text": "It holds the compiled front-end assets from ui.frontend only"
+      },
+      {
+        "id": "c",
+        "text": "It replaces ui.apps, so components and templates are defined there"
+      },
+      {
+        "id": "d",
+        "text": "It is where OSGi configs must be defined, instead of ui.config"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "There's an \"all\" module in the project alongside core/ui.apps/ui.content — what's it actually for?",
+    "explain": "The \"all\" module packages the other modules together into one deployable artifact — it doesn't replace any of them, it bundles them for a single deployment step.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Using the AEM Project Archetype",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"
+        }
+      ]
+    },
+    "why": {
+      "b": "It isn't front-end only; it packages every compiled module.",
+      "c": "It doesn't replace ui.apps; it embeds it with the other modules.",
+      "d": "OSGi configs still go in ui.config; all just bundles everything."
+    }
+  },
+  {
+    "id": "q49",
+    "section": "S3",
+    "type": "single",
+    "stem": "A team's code passes local review and is committed to the tracked branch in an AEMaaCS Cloud Manager pipeline.",
+    "q": "What generally has to happen before that code can reach production?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only a manual code review is required, with no automated pipeline"
+      },
+      {
+        "id": "b",
+        "text": "It skips Cloud Manager, and production is deployed from Git directly"
+      },
+      {
+        "id": "c",
+        "text": "It passes build and Code Quality gates, then Stage, then production"
+      },
+      {
+        "id": "d",
+        "text": "It deploys straight to production on every commit, with no Stage step"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "Your code just got committed and passed review — does it go straight to the live production site, or does something else have to happen first?",
+    "explain": "Cloud Manager pipelines run automated build and quality-gate checks and typically move code through non-production environments before a (often manually approved) promotion to production — commits don't go straight to production untested.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Deploying Your Code",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/deploy-code"
+        }
+      ]
+    },
+    "why": {
+      "a": "Cloud Manager runs automated build, code quality and test steps.",
+      "b": "Production deployments go through Cloud Manager's pipeline.",
+      "d": "Production pipelines deploy to Stage first and promote only after validation."
+    }
+  },
+  {
+    "id": "q50",
+    "section": "S1",
+    "type": "single",
+    "stem": "A content author wants a specific page to also be reachable at a short, memorable URL, without engaging the development team.",
+    "q": "Which mechanism fits, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Dispatcher filter rule that allows the short URL for the page"
+      },
+      {
+        "id": "b",
+        "text": "An entry under /etc/map, which needs developer or config setup"
+      },
+      {
+        "id": "c",
+        "text": "A Sling Servlet registered by path that forwards to the page"
+      },
+      {
+        "id": "d",
+        "text": "sling:vanityPath on the page itself, which authors can manage"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "A content editor wants a page reachable at a short custom URL, without asking a developer — what's the author-friendly way to do that?",
+    "explain": "sling:vanityPath is set directly on the content node and is meant to be author-manageable per page. /etc/map mappings are a separate, developer-managed configuration tree typically used for broader URL structure or domain-level rewriting, not one-off per-page vanity URLs.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Dispatcher Vanity URLs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/ams/dispatcher/disp-vanity-url"
+        },
+        {
+          "t": "Apache Sling: Mappings for Resource Resolution",
+          "u": "https://sling.apache.org/documentation/the-sling-engine/mappings-for-resource-resolution.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "Dispatcher filters allow or block requests; they don't create new URLs for pages.",
+      "b": "/etc/map is a configuration tree, not something an author edits on one page.",
+      "c": "A servlet is code the development team would have to write and deploy."
+    }
+  }
+],
     Yp = [
       {
         term: "sling:resourceType",
@@ -12416,1454 +12416,1454 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
       { term: "flush agent", def: "The replication agent that tells the Dispatcher to drop cached copies after a publish." },
     ];
   var NEW_DRILLS = [
+  {
+    "id": "q51",
+    "section": "S5",
+    "type": "single",
+    "stem": "A marketing manager asks who published a press-release page last night and at what time. The page renders fine and nothing is erroring.",
+    "q": "Which log answers the question most directly?",
+    "options": [
       {
-        "id": "q51",
-        "section": "S5",
-        "type": "single",
-        "stem": "A marketing manager asks who published a press-release page last night and at what time. The page renders fine and nothing is erroring.",
-        "q": "Which log answers the question most directly?",
-        "options": [
-          {
-            "id": "a",
-            "text": "access.log"
-          },
-          {
-            "id": "b",
-            "text": "audit.log"
-          },
-          {
-            "id": "c",
-            "text": "request.log"
-          },
-          {
-            "id": "d",
-            "text": "error.log"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "Someone wants to know which person pushed a page live and when. Which log keeps a record of people doing things to content?",
-        "explain": "Publishing is an action that changes something, and audit.log records who did what and when for those actions. access.log only shows who requested a URL, request.log shows timing without the user who made a change, and error.log only records failures.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "KB: Enabling and Managing Audit Logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-24740"
-            }
-          ]
-        },
-        "why": {
-          "a": "access.log shows who requested a URL, not who published it.",
-          "c": "request.log shows timing, not who made a change.",
-          "d": "error.log only records failures, and nothing failed."
-        }
+        "id": "a",
+        "text": "error.log"
       },
       {
-        "id": "q52",
-        "section": "S5",
-        "type": "single",
-        "stem": "Authors report that a news listing on Publish still shows yesterday's headline about ten minutes after a successful activation. Other pages update normally.",
-        "q": "What is the most likely component to investigate first?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The /filter section, since it decides what is cached"
-          },
-          {
-            "id": "b",
-            "text": "The Dispatcher flush agent and invalidation for that path"
-          },
-          {
-            "id": "c",
-            "text": "The Sling Model behind the listing component"
-          },
-          {
-            "id": "d",
-            "text": "The browser cache on the authors' machines"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "The content was published but the live site still shows the old version. Which part of the system is responsible for throwing away the old cached copy?",
-        "explain": "Stale content right after publishing points to invalidation: the flush agent or /invalidate rules decide when cached files get cleared. /filter only decides which requests are allowed in, not caching. The model renders fresh output when it's actually called. A browser cache wouldn't affect only one page for every visitor.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Dispatcher: Configure AEM Dispatcher",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
-            },
-            {
-              "t": "Dispatcher: Invalidate Cached Pages",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/page-invalidate"
-            }
-          ]
-        },
-        "why": {
-          "a": "/filter decides which requests are allowed in, not what's cached or when it's cleared.",
-          "c": "The model renders fresh output whenever it's actually called; the stale copy is a cache problem.",
-          "d": "A browser cache wouldn't make one page stale for every visitor."
-        }
+        "id": "b",
+        "text": "request.log"
       },
       {
-        "id": "q53",
-        "section": "S5",
-        "type": "multi",
-        "stem": "On an AEMaaCS dev environment, a custom OSGi service is behaving as though one of its configured values is missing.",
-        "q": "Which two Developer Console status views give the most direct evidence? (Choose two.)",
-        "options": [
-          {
-            "id": "a",
-            "text": "Configurations"
-          },
-          {
-            "id": "b",
-            "text": "OSGi Services"
-          },
-          {
-            "id": "c",
-            "text": "Sling Jobs"
-          },
-          {
-            "id": "d",
-            "text": "Bundles"
-          },
-          {
-            "id": "e",
-            "text": "Components"
-          }
-        ],
-        "correct": [
-          "a",
-          "e"
-        ],
-        "plain": "A service seems to be missing a setting. Which two status pages show the settings that exist and the values the component actually received?",
-        "explain": "Adobe: Configurations lists property/value pairs per component, and Components shows each component's state and the values actually bound to it, including ones injected from environment variables, which Configurations doesn't show. OSGi Services lists services and the bundles that provide and use them, not config values.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer changed: Configurations + Components, not OSGi Services.",
-          "src": [
-            {
-              "t": "Debugging AEMaaCS with the Developer Console",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/developer-console"
-            }
-          ]
-        },
-        "why": {
-          "a": "Correct: Configurations lists the property values per component.",
-          "b": "OSGi Services lists services and which bundles provide and use them, not their config values.",
-          "c": "Sling Jobs shows job queues, not configuration.",
-          "d": "Bundles shows whether code is installed and active, not config values.",
-          "e": "Correct: Components shows the values actually bound to each component, including ones from environment variables."
-        }
+        "id": "c",
+        "text": "access.log"
       },
       {
-        "id": "q54",
-        "section": "S5",
-        "type": "single",
-        "stem": "A page on the local SDK renders blank where a custom component should be. The browser console is clean and the network tab shows a 200 for the page.",
-        "q": "What should you do first?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Clear the browser cache and reload"
-          },
-          {
-            "id": "b",
-            "text": "Rebuild and redeploy the project with Maven"
-          },
-          {
-            "id": "c",
-            "text": "Check error.log for an exception during that request"
-          },
-          {
-            "id": "d",
-            "text": "Delete the component node and re-add it"
-          }
-        ],
-        "correct": [
-          "c"
-        ],
-        "plain": "Nothing looks wrong in the browser, but the component didn't show up. Where do you look before changing anything?",
-        "explain": "When the browser shows no error, the failure happened on the server, so the first step is to gather server evidence in error.log. Rebuilding, deleting nodes and clearing caches are all actions taken before you know the cause.",
-        "audit": {
-          "ver": "partial",
-          "note": "Reasoning item (gather server evidence first). The log source is confirmed; the rule itself isn't stated on one Adobe page.",
-          "src": [
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "a": "Clearing caches is an action taken before you know the cause; the browser already shows no error.",
-          "b": "Rebuilding before checking the logs skips the evidence step.",
-          "d": "Deleting nodes is destructive and comes before you know the cause."
-        }
-      },
-      {
-        "id": "q55",
-        "section": "S5",
-        "type": "single",
-        "stem": "After a deploy, a new servlet never responds. In /system/console/bundles the project's core bundle shows the state Installed instead of Active.",
-        "q": "What does that state most likely indicate?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The bundle is waiting for a scheduled activation window"
-          },
-          {
-            "id": "b",
-            "text": "The bundle has an unresolved dependency, such as a missing package import"
-          },
-          {
-            "id": "c",
-            "text": "The Dispatcher is blocking the servlet path"
-          },
-          {
-            "id": "d",
-            "text": "The servlet's OSGi config has a typo in one property value"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "The code got uploaded but never switched on. What usually stops an OSGi bundle from going from 'installed' to 'running'?",
-        "explain": "An Installed bundle couldn't resolve. Usually it imports a package that nothing exports at the right version. The bundle detail page lists the failing imports. Activation windows don't exist, and a Dispatcher block or a wrong config value wouldn't change the bundle state.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Debugging AEM SDK: OSGi web console",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-sdk/osgi-web-consoles"
-            },
-            {
-              "t": "Debugging AEMaaCS with the Developer Console",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/developer-console"
-            }
-          ]
-        },
-        "why": {
-          "a": "Activation windows don't exist in OSGi.",
-          "c": "A Dispatcher block doesn't change a bundle's state.",
-          "d": "A wrong config value doesn't keep a bundle from resolving."
-        }
-      },
-      {
-        "id": "q56",
-        "section": "S5",
-        "type": "single",
-        "stem": "A clientlib defined under /apps/my-site/clientlibs/site loads fine on author in CRXDE preview, but on Publish the page requests /etc.clientlibs/my-site/clientlibs/site.css and gets a 404.",
-        "q": "Which property is most likely missing on the clientlib folder?",
-        "options": [
-          {
-            "id": "a",
-            "text": "allowProxy=true"
-          },
-          {
-            "id": "b",
-            "text": "embed=[...]"
-          },
-          {
-            "id": "c",
-            "text": "dependencies=[...]"
-          },
-          {
-            "id": "d",
-            "text": "jsProcessor=[min:gcc]"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "Your CSS lives in /apps but the page asks for it through a public /etc.clientlibs/ address and can't find it. Which setting lets that public address work?",
-        "explain": "Adobe: clientlibs live under /apps, and the proxy servlet serves them at /etc.clientlibs only when allowProxy=true is set on the folder. embed and dependencies decide how libraries are combined, and jsProcessor sets minification.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation fixed to Adobe's wording.",
-          "src": [
-            {
-              "t": "AEMaaCS: Client-Side Libraries",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/clientlibs"
-            }
-          ]
-        },
-        "why": {
-          "b": "embed combines libraries; it doesn't make /apps clientlibs reachable through /etc.clientlibs.",
-          "c": "dependencies orders libraries; it doesn't enable the proxy.",
-          "d": "jsProcessor sets minification; it doesn't enable the proxy."
-        }
-      },
-      {
-        "id": "q57",
-        "section": "S5",
-        "type": "single",
-        "stem": "An ops engineer needs to force-clear the cached copy of /content/my-site/en/offers from the Dispatcher without publishing anything.",
-        "q": "Which request does that?",
-        "options": [
-          {
-            "id": "a",
-            "text": "GET /dispatcher/invalidate.cache?path=/content/my-site/en/offers"
-          },
-          {
-            "id": "b",
-            "text": "POST /dispatcher/invalidate.cache with CQ-Action: Activate and CQ-Handle: /content/my-site/en/offers"
-          },
-          {
-            "id": "c",
-            "text": "POST /bin/replicate.json with cmd=Deactivate"
-          },
-          {
-            "id": "d",
-            "text": "DELETE /content/my-site/en/offers.html on the Dispatcher host"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You want the cache to drop its saved copy of one page. What is the documented way to tell the Dispatcher to do that?",
-        "explain": "Adobe's Dispatcher doc gives this exact form: POST /dispatcher/invalidate.cache with CQ-Action: Activate and a CQ-Handle path. The GET isn't the documented request, deactivating would unpublish the page, and DELETE isn't how Dispatcher is flushed.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation trimmed to what Adobe documents.",
-          "src": [
-            {
-              "t": "Dispatcher: Invalidate Cached Pages",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/page-invalidate"
-            }
-          ]
-        },
-        "why": {
-          "a": "Not the documented request: invalidation is a POST with CQ-Action and CQ-Handle headers.",
-          "c": "Deactivating would unpublish the page, and the stem says publish nothing.",
-          "d": "DELETE isn't how the Dispatcher is flushed; the documented request is the invalidate POST."
-        }
-      },
-      {
-        "id": "q58",
-        "section": "S5",
-        "type": "single",
-        "stem": "Users say every page on Publish got slow this afternoon. Error volume hasn't changed.",
-        "q": "Which log gives you the per-request durations to confirm and narrow it down?",
-        "options": [
-          {
-            "id": "a",
-            "text": "audit.log"
-          },
-          {
-            "id": "b",
-            "text": "request.log"
-          },
-          {
-            "id": "c",
-            "text": "stdout.log"
-          },
-          {
-            "id": "d",
-            "text": "history.log"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "Pages feel slow but nothing is crashing. Which log writes down how long each request took?",
-        "explain": "Adobe: request.log has a request line and a response line per request, including the response time in milliseconds. On AEMaaCS the same data is in the aemrequest log. audit.log tracks changes, and stdout.log isn't request timing.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation adds the AEMaaCS log name.",
-          "src": [
-            {
-              "t": "KB: Examples of request.log analysis",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-21309"
-            },
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "a": "audit.log records who changed things, not request durations.",
-          "c": "stdout.log isn't where request timing is recorded.",
-          "d": "history.log isn't where request timing is recorded."
-        }
-      },
-      {
-        "id": "q59",
-        "section": "S2",
-        "type": "single",
-        "stem": "A model exposes completion = -0.42 (a ratio). The design shows it as -42%.",
-        "q": "Which HTL expression produces -42%?",
-        "options": [
-          {
-            "id": "a",
-            "text": "${'-#%' @ format=model.completion}"
-          },
-          {
-            "id": "b",
-            "text": "${'#%' @ format=model.completion}"
-          },
-          {
-            "id": "c",
-            "text": "${model.completion @ percentage=100}"
-          },
-          {
-            "id": "d",
-            "text": "${'#' @ format=model.completion * 100}%"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You have a decimal like -0.42 and want it shown as a percentage. Which HTL formatting pattern does the multiplying and adds the minus sign for you?",
-        "explain": "HTL number patterns (per the HTL spec): % multiplies by 100 and shows a percent sign, and negative numbers get their minus automatically, so #% gives -42%. Adding your own minus (a) doubles it. percentage isn't an HTL option, and HTL expressions have no arithmetic operators.",
-        "audit": {
-          "ver": "verified",
-          "note": "The spec's own example: '#%' on -3.14 gives -314%.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "a": "HTL adds the minus automatically for negative numbers, so adding your own doubles it.",
-          "c": "percentage isn't an HTL option.",
-          "d": "HTL expressions have no arithmetic operators, so '* 100' isn't allowed."
-        }
-      },
-      {
-        "id": "q60",
-        "section": "S2",
-        "type": "single",
-        "stem": "In HTL: <sly data-sly-use.tabs=\"${'com.example.TabsModel' @ maxTabs=4}\"/>. The model adapts from SlingHttpServletRequest.",
-        "q": "How should TabsModel read maxTabs?",
-        "options": [
-          {
-            "id": "a",
-            "text": "@ValueMapValue(name = \"maxTabs\")"
-          },
-          {
-            "id": "b",
-            "text": "@RequestAttribute(name = \"maxTabs\")"
-          },
-          {
-            "id": "c",
-            "text": "@ScriptVariable(name = \"maxTabs\")"
-          },
-          {
-            "id": "d",
-            "text": "@OSGiService(filter = \"(maxTabs=4)\")"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "The HTL file hands the model a value when it loads it. Where does that value end up, so the model can pick it up?",
-        "explain": "Parameters passed through data-sly-use reach a Sling Model as request attributes, which @RequestAttribute reads. @ValueMapValue reads properties on the content node, @ScriptVariable reads HTL script bindings such as currentPage, and @OSGiService injects a service.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Apache Sling: HTL Scripting Engine",
-              "u": "https://sling.apache.org/documentation/bundles/scripting/scripting-htl.html"
-            },
-            {
-              "t": "Apache Sling Models",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-            }
-          ]
-        },
-        "why": {
-          "a": "@ValueMapValue reads properties on the content node, not values passed from HTL.",
-          "c": "@ScriptVariable reads HTL script bindings such as currentPage.",
-          "d": "@OSGiService injects an OSGi service."
-        }
-      },
-      {
-        "id": "q61",
-        "section": "S2",
-        "type": "single",
-        "stem": "A model has eight injected fields. Several are legitimately empty on many pages, and when any one is missing the whole model comes back null.",
-        "q": "What is the cleanest fix that applies to every field at once?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Add @Optional to each field"
-          },
-          {
-            "id": "b",
-            "text": "Set defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL on @Model"
-          },
-          {
-            "id": "c",
-            "text": "Set injectionStrategy = InjectionStrategy.OPTIONAL on @Model"
-          },
-          {
-            "id": "d",
-            "text": "Wrap adaptTo() in a try/catch in the HTL"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You want every field in the class to be allowed to be missing, without editing each field. Which class-wide setting does that?",
-        "explain": "defaultInjectionStrategy on @Model is the class-level switch. @Optional and injectionStrategy are field-level, so (a) works but isn't 'all at once', and (c) puts a field-level attribute name on the wrong annotation. HTL has no try/catch.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "WKND tutorial: Custom Component (Adobe)",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/custom-component"
-            },
-            {
-              "t": "Apache Sling Models",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-            },
-            {
-              "t": "Sling Models @ValueMapValue javadoc",
-              "u": "https://sling.apache.org/apidocs/sling14/org/apache/sling/models/annotations/injectorspecific/ValueMapValue.html"
-            }
-          ]
-        },
-        "why": {
-          "a": "It works, but it's per field. The question asks for one setting that covers every field.",
-          "c": "injectionStrategy is the field-level attribute; on @Model the class-level one is defaultInjectionStrategy.",
-          "d": "HTL has no try/catch."
-        }
-      },
-      {
-        "id": "q62",
-        "section": "S2",
-        "type": "single",
-        "stem": "You need a custom workflow step that sets a reviewed-date property on the payload page.",
-        "q": "Which declaration is correct for AEMaaCS?",
-        "options": [
-          {
-            "id": "a",
-            "text": "public class StampStep extends WorkflowProcess"
-          },
-          {
-            "id": "b",
-            "text": "@Component(service = WorkflowProcess.class, property = \"process.label=Stamp date\") public class StampStep implements WorkflowProcess"
-          },
-          {
-            "id": "c",
-            "text": "@Component(service = Servlet.class) public class StampStep implements WorkflowProcess"
-          },
-          {
-            "id": "d",
-            "text": "@Model(adaptables = WorkItem.class) public class StampStep"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "To make a custom step, what kind of Java class do you write and how do you register it so it shows up in the workflow editor?",
-        "explain": "WorkflowProcess is an interface, so you implement it, and the class is registered as an OSGi service of that type with process.label naming it in the Process Step dropdown. You can't extend an interface (a). Registering as a Servlet (c) hides it from the workflow engine. Sling Models (d) aren't workflow steps.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Custom Process Step (tutorial)",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/forms/adaptive-forms/custom-process-step-aem-workflow"
-            }
-          ]
-        },
-        "why": {
-          "a": "WorkflowProcess is an interface: you implement it, you can't extend it.",
-          "c": "Registered as a Servlet, the class is hidden from the workflow engine.",
-          "d": "Sling Models aren't workflow steps."
-        }
-      },
-      {
-        "id": "q63",
-        "section": "S2",
-        "type": "single",
-        "stem": "A developer edits a workflow model in the model editor but forgets to click Sync. A launcher then starts that workflow.",
-        "q": "Which version runs?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The edited version, read live from /conf"
-          },
-          {
-            "id": "b",
-            "text": "The previous runtime copy under /var/workflow/models"
-          },
-          {
-            "id": "c",
-            "text": "Neither; unsynced models are disabled"
-          },
-          {
-            "id": "d",
-            "text": "The copy under /etc/workflow/models"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You changed the plan but didn't publish the change to the engine. Does the engine use your draft or the last version it was given?",
-        "explain": "The engine executes the runtime copy in /var. Edits in /conf take effect only when Sync writes a new runtime copy. Unsynced models aren't disabled, and /etc is the legacy workflow location.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEM: Creating Workflow Models",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/extending-aem/extending-workflows/workflows-models.html?lang=en"
-            }
-          ]
-        },
-        "why": {
-          "a": "The engine runs the runtime copy in /var, not the design copy in /conf.",
-          "c": "Unsynced models aren't disabled; the last synced copy keeps running.",
-          "d": "/etc is the legacy workflow location; the runtime copy is in /var."
-        }
-      },
-      {
-        "id": "q64",
-        "section": "S2",
-        "type": "single",
-        "stem": "A team wants authors to be able to choose between “Dark” and “Light” variants of the Teaser component only, without affecting any other component.",
-        "q": "Where should the CSS classes be configured?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Default CSS Classes on the Teaser's policy"
-          },
-          {
-            "id": "b",
-            "text": "Allowed Styles on the Teaser's policy"
-          },
-          {
-            "id": "c",
-            "text": "Allowed Styles on the Layout Container's policy"
-          },
-          {
-            "id": "d",
-            "text": "A clientlib category added to the Page Policy"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "Authors need a choice, and it should only apply to one component. Where do you put the list of style choices?",
-        "explain": "Choices for authors = Allowed Styles (the Style System), and putting them on the Teaser's own policy scopes them to the Teaser. Default CSS Classes are always applied with no choice. The Layout Container policy styles the container. A Page Policy clientlib only loads CSS and JS.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEMaaCS: Style System",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/authoring/page-editor/style-system"
-            },
-            {
-              "t": "Using Core Components",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
-            }
-          ]
-        },
-        "why": {
-          "a": "Default CSS Classes are always applied; authors get no choice.",
-          "c": "The Layout Container's policy styles the container, not the Teaser.",
-          "d": "A clientlib only loads CSS and JS; it gives authors no choice."
-        }
-      },
-      {
-        "id": "q65",
-        "section": "S1",
-        "type": "single",
-        "stem": "A new FAQ component is deployed with componentGroup=\"My Site - Content\", but authors don't see it in the component browser on pages built from the Article template.",
-        "q": "What needs to change?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Add the FAQ component to the template's Initial Content"
-          },
-          {
-            "id": "b",
-            "text": "Enable the “My Site - Content” group (or the FAQ component) in the Layout Container's policy on the Article template"
-          },
-          {
-            "id": "c",
-            "text": "Add a clientlib for the FAQ component to the Page Policy"
-          },
-          {
-            "id": "d",
-            "text": "Set the component's jcr:title to match the template name"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "The component exists, but authors can't add it. Which setting decides which components are allowed in that part of the page?",
-        "explain": "The container that accepts drops (the Layout Container) holds the allowed-components list in its policy. Initial Content only pre-places components on new pages. A clientlib loads assets, and the title has no effect on whether a component is allowed.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "Using Core Components",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
-            }
-          ]
-        },
-        "why": {
-          "a": "Initial Content only pre-places components on new pages; it doesn't make them droppable.",
-          "c": "A clientlib loads assets; it doesn't allow a component.",
-          "d": "The title has no effect on whether a component is allowed."
-        }
-      },
-      {
-        "id": "q66",
-        "section": "S4",
-        "type": "single",
-        "stem": "An AEMaaCS project needs a new Lucene index for a custom product search.",
-        "q": "Where and how should the definition be delivered?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Create it in CRXDE on production under /oak:index"
-          },
-          {
-            "id": "b",
-            "text": "In ui.apps under jcr_root/_oak_index/ with a prefixed, versioned name like acme.productSearch-1-custom-1, deployed through the pipeline"
-          },
-          {
-            "id": "c",
-            "text": "In ui.content under /etc/oak:indexes"
-          },
-          {
-            "id": "d",
-            "text": "In repository.xml in the quickstart folder"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "On the cloud version you can't change the repository by hand. How do you ship a new search index?",
-        "explain": "Adobe: index changes on AEMaaCS ship through deployments, under ui.apps/.../_oak_index with a filter entry. Customized out-of-the-box indexes append -custom-<n>; fully custom ones also take a prefix such as acme. to avoid clashes. Only lucene indexes are supported, and changing production directly breaks CI/CD.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Answer fixed: fully custom indexes need a prefix too.",
-          "src": [
-            {
-              "t": "AEMaaCS: Content Search and Indexing",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/operations/indexing.html?lang=en"
-            }
-          ]
-        },
-        "why": {
-          "a": "Changing production directly breaks CI/CD; AEMaaCS index changes ship through deployments.",
-          "c": "/etc/oak:indexes isn't an index location; definitions go under /oak:index (_oak_index in code).",
-          "d": "repository.xml isn't how indexes are defined."
-        }
-      },
-      {
-        "id": "q67",
-        "section": "S4",
-        "type": "multi",
-        "stem": "On AEM 6.5, a package that registers a new JCR namespace replicates to Publish and the queue blocks. Other content replicates normally.",
-        "q": "Which two causes are most likely? (Choose two.)",
-        "options": [
-          {
-            "id": "a",
-            "text": "The replication user lacks jcr:namespaceManagement at the repository level"
-          },
-          {
-            "id": "b",
-            "text": "The replication user lacks read/write on the target content path"
-          },
-          {
-            "id": "c",
-            "text": "The admin user's password expired"
-          },
-          {
-            "id": "d",
-            "text": "The Dispatcher flush agent is disabled"
-          },
-          {
-            "id": "e",
-            "text": "The Oak index for the content is out of date"
-          }
-        ],
-        "correct": [
-          "a",
-          "b"
-        ],
-        "plain": "Replication logs in as a specific service account, not admin. What would that account need to be able to do for this package to land?",
-        "explain": "Replication writes to Publish as the replication (transport) user, so failures come down to that user's privileges: write access where the content lands, plus jcr:namespaceManagement for registering the namespace. The admin's password doesn't matter, a disabled flush agent wouldn't block the replication queue, and indexes don't affect replication.",
-        "audit": {
-          "ver": "verified",
-          "src": [
-            {
-              "t": "AEM 6.5: Troubleshooting Replication",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/troubleshoot-rep"
-            }
-          ]
-        },
-        "why": {
-          "a": "Correct: registering a namespace needs jcr:namespaceManagement at the repository level.",
-          "b": "Correct: the replication user also needs read and write where the content is installed.",
-          "c": "Replication runs as the replication user, not the admin.",
-          "d": "The flush agent clears the cache; it doesn't block the replication queue.",
-          "e": "Indexes don't affect replication."
-        }
-      },
-      {
-        "id": "q68",
-        "section": "S4",
-        "type": "single",
-        "stem": "An on-prem 6.5 team needs to apply the latest service pack with the least disruption to authors and site visitors.",
-        "q": "Which approach fits best?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Apply it to production first, since that's where issues matter"
-          },
-          {
-            "id": "b",
-            "text": "Apply it on a staging environment that mirrors prod, validate, then roll it to production in a planned window"
-          },
-          {
-            "id": "c",
-            "text": "Skip service packs until a user reports a bug"
-          },
-          {
-            "id": "d",
-            "text": "Apply it to Publish only, leaving Author on the old version"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You need to upgrade without breaking anything for users. Is the safe move to try it somewhere else first, or go straight to the live site?",
-        "explain": "Minimal disruption means staged and validated: test on a prod-like stage, then apply to production in a planned window. Going straight to prod or waiting for bug reports is reactive and risky, and running different versions on Author and Publish causes problems of its own. On AEMaaCS, Adobe applies updates through the pipeline instead.",
-        "audit": {
-          "ver": "partial",
-          "note": "No AEM 6.5 service-pack page was found. Adobe's AEMaaCS update flow (dev, then stage, then prod) follows the same staged pattern.",
-          "src": [
-            {
-              "t": "AEMaaCS: AEM Version Updates",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/deploying/aem-version-updates"
-            }
-          ]
-        },
-        "why": {
-          "a": "Going straight to production skips validation, the opposite of least disruption.",
-          "c": "Waiting for bug reports is reactive and leaves known fixes unapplied.",
-          "d": "Running different versions on Author and Publish causes problems of its own."
-        }
-      },
-      {
-        "id": "q69",
-        "section": "S4",
-        "type": "single",
-        "stem": "A job that should offload from one 6.5 author instance to another never moves. The topology view shows each instance alone.",
-        "q": "Which service is responsible for instances discovering each other?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Sling Discovery"
-          },
-          {
-            "id": "b",
-            "text": "Topology Offloading Bridge"
-          },
-          {
-            "id": "c",
-            "text": "Replication Agent Manager"
-          },
-          {
-            "id": "d",
-            "text": "Cluster Heartbeat Servlet"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "Two servers can't see each other, so they can't share work. Which built-in service lets AEM instances find each other?",
-        "explain": "Adobe: offloading is built on Apache Sling Discovery, whose Discovery Service runs on each instance and joins the topology through a Topology Connector. The three other names are invented.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Explanation fixed: Topology Connector is real.",
-          "src": [
-            {
-              "t": "AEM 6.5: Offloading Jobs",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-65/deploying/configuring/offloading.html?lang=en"
-            }
-          ]
-        },
-        "why": {
-          "b": "Invented name.",
-          "c": "Invented name.",
-          "d": "Invented name."
-        }
-      },
-      {
-        "id": "q70",
-        "section": "S3",
-        "type": "single",
-        "stem": "A developer adds a new OSGi config for a factory service that should exist twice on Publish only, with different settings each time.",
-        "q": "Which file layout is correct?",
-        "options": [
-          {
-            "id": "a",
-            "text": "/apps/my-site/osgiconfig/config.publish/com.example.Feed~news.cfg.json and ...~events.cfg.json"
-          },
-          {
-            "id": "b",
-            "text": "/apps/my-site/osgiconfig/config/com.example.Feed~news.cfg.json and ...~events.cfg.json"
-          },
-          {
-            "id": "c",
-            "text": "/conf/my-site/osgiconfig/config.publish/com.example.Feed.cfg.json"
-          },
-          {
-            "id": "d",
-            "text": "/libs/my-site/config.publish/com.example.Feed~news.cfg.json"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You want two copies of one service's settings, used only on Publish. What folder name targets Publish, and how do you name each copy?",
-        "explain": "Configs go under /apps/<project>/osgiconfig/config.<runmode>, so Publish-only means config.publish, with one file per factory instance. Adobe's OSGi page writes the name as <factoryPID>-<name>.cfg.json and its logging page uses ~name, so the separator isn't the point. (b) has no publish runmode, (c) is /conf, and /libs is Adobe's.",
-        "audit": {
-          "ver": "corrected",
-          "note": "Fixed: Adobe's own docs use both - and ~ for factory names, so the old 'dash is the old style' claim is gone.",
-          "src": [
-            {
-              "t": "AEMaaCS: Configuring OSGi",
-              "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/implementing/deploying/configuring-osgi.html"
-            },
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "b": "The plain config folder has no runmode, so it would apply to Author too.",
-          "c": "/conf isn't where OSGi configs go, and one file can't define two factory instances.",
-          "d": "/libs is Adobe's; your code goes in /apps."
-        }
-      },
-      {
-        "id": "q71",
-        "section": "S5",
-        "type": "single",
-        "stem": "An AEMaaCS site's marketing team wants to know what share of all Publish traffic is answered from cache without ever reaching AEM, so they can push that number up.",
-        "q": "Which log should the developer download from Cloud Manager to measure it?",
-        "options": [
-          {
-            "id": "a",
-            "text": "The Publish Dispatcher log (aemdispatcher)"
-          },
-          {
-            "id": "b",
-            "text": "The CDN log for the Publish service"
-          },
-          {
-            "id": "c",
-            "text": "The Publish request log (aemrequest)"
-          },
-          {
-            "id": "d",
-            "text": "The Author access log (aemaccess)"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "On Cloud Service, the CDN sits in front of everything. Which log sees every visitor request, including the ones the CDN answers by itself?",
-        "explain": "Adobe's cache hit ratio guide uses only the CDN logs, downloaded per Publish environment in Cloud Manager. Each entry records a cache status: HIT (served by the CDN with no request to AEM), MISS (fetched from AEM) or PASS (never cached). Adobe suggests aiming for a ratio of 90% or higher. Logs behind the CDN never see its HITs, so they can't give the whole-site ratio.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against Adobe's CDN cache hit ratio guide.",
-          "src": [
-            {
-              "t": "CDN cache hit ratio analysis",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/caching/cdn-cache-hit-ratio-analysis"
-            },
-            {
-              "t": "CDN log analysis tooling",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/cloud-manager/devops/cdn-log-analysis"
-            },
-            {
-              "t": "AEMaaCS: Debugging using logs",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-            }
-          ]
-        },
-        "why": {
-          "a": "The Dispatcher sits behind the CDN, so requests the CDN answers as HITs never reach it. It can't show the share answered at the edge.",
-          "c": "The request log is AEM's per-request timing log, behind both the CDN and the Dispatcher. CDN HITs never appear in it.",
-          "d": "Author isn't where site visitors' traffic goes, and an access log behind the CDN never sees CDN HITs."
-        }
-      },
-      {
-        "id": "q72",
-        "section": "S2",
-        "type": "single",
-        "stem": "Near the top of a script, an <h2> renders only when ${properties.jcr:title} has a value. Lower down, a 'back to top' link should follow exactly the same condition.",
-        "q": "What's the cleanest way to reuse the condition?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Put data-sly-test.hasTitle=\"${properties.jcr:title}\" on the <h2>, then data-sly-test=\"${hasTitle}\" on the link"
-          },
-          {
-            "id": "b",
-            "text": "Declare it with data-sly-use.hasTitle=\"${properties.jcr:title}\""
-          },
-          {
-            "id": "c",
-            "text": "Repeat the full test, because a data-sly-test identifier only exists inside its own element"
-          },
-          {
-            "id": "d",
-            "text": "Wrap both elements in data-sly-list over the title"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You already checked 'is there a title?' once. How do you save that answer under a name and check it again later in the same file?",
-        "explain": "HTL spec (data-sly-test): the identifier stores the test result as-is, and it's global to the script from its declaration onward, so a later element can test ${hasTitle}.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-test.",
-          "src": [
-            {
-              "t": "WKND tutorial: Custom Component (Adobe)",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/custom-component"
-            },
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "b": "data-sly-use loads a Use-object (a model, script or template), not a test result.",
-          "c": "The spec makes the data-sly-test identifier global to the script after its declaration.",
-          "d": "data-sly-list iterates a collection; it isn't a way to store a condition."
-        }
-      },
-      {
-        "id": "q73",
-        "section": "S2",
-        "type": "single",
-        "stem": "A nav component loops with <li data-sly-list.page=\"${nav.pages}\">. The design needs an extra CSS class on the first <li> only.",
-        "q": "Which expression is true only for the first item?",
-        "options": [
-          {
-            "id": "a",
-            "text": "${itemList.first}"
-          },
-          {
-            "id": "b",
-            "text": "${pageList.first}"
-          },
-          {
-            "id": "c",
-            "text": "${page.first}"
-          },
-          {
-            "id": "d",
-            "text": "${nav.pages.isFirst}"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "The loop variable was renamed to 'page'. What is its status helper called, and which of its members means 'first'?",
-        "explain": "HTL spec (data-sly-list): naming the item 'page' makes the status variable pageList, with members index, count, first, middle, last, odd and even. itemList only exists when the item keeps the default name.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-list.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "a": "itemList is the status variable only when the item keeps the default name 'item'. Here it's renamed, so it's pageList.",
-          "c": "'first' lives on the status variable, not on the item itself.",
-          "d": "Invented member; the list itself carries no position flags."
-        }
-      },
-      {
-        "id": "q74",
-        "section": "S2",
-        "type": "single",
-        "stem": "A page script includes its child node 'teaser'. The node's own resource type is a generic text component, but here it must render with my-site/components/teaser instead.",
-        "q": "Which HTL does that?",
-        "options": [
-          {
-            "id": "a",
-            "text": "<div data-sly-resource=\"${'teaser' @ resourceType='my-site/components/teaser'}\"></div>"
-          },
-          {
-            "id": "b",
-            "text": "<div data-sly-include=\"my-site/components/teaser/teaser.html\"></div>"
-          },
-          {
-            "id": "c",
-            "text": "<div data-sly-resource=\"${'teaser' @ selectors='teaser'}\"></div>"
-          },
-          {
-            "id": "d",
-            "text": "<div data-sly-use.teaser=\"my-site/components/teaser\"></div>"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You want to render the 'teaser' child node, but force it to use a different component's scripts. Which option overrides the resource type?",
-        "explain": "HTL spec (data-sly-resource): the resourceType option renders the given path with the script mapped to the overriding resource type. The other options are appendPath, prependPath, selectors, addSelectors and removeSelectors.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-resource.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "b": "data-sly-include runs a script in the current context; it doesn't render the 'teaser' node as its own resource.",
-          "c": "Selectors change which script of the same resource type is picked; they don't change the resource type.",
-          "d": "data-sly-use loads a model or template; it doesn't render a resource."
-        }
-      },
-      {
-        "id": "q75",
-        "section": "S2",
-        "type": "single",
-        "stem": "Shared markup lives in /apps/my-site/components/shared/card-lib.html as <template data-sly-template.card=\"${@ title, link}\">…</template>. Another component needs to render one card.",
-        "q": "How does the other component's script render it?",
-        "options": [
-          {
-            "id": "a",
-            "text": "<sly data-sly-use.lib=\"/apps/my-site/components/shared/card-lib.html\"/><sly data-sly-call=\"${lib.card @ title=model.title, link=model.url}\"/>"
-          },
-          {
-            "id": "b",
-            "text": "<sly data-sly-include=\"/apps/my-site/components/shared/card-lib.html\"/>, which picks up title and link from the caller's variables"
-          },
-          {
-            "id": "c",
-            "text": "<sly data-sly-call=\"${'card-lib.html' @ title=model.title, link=model.url}\"/>"
-          },
-          {
-            "id": "d",
-            "text": "<sly data-sly-template.card=\"${model}\"/>"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "The card template sits in another file. First you load that file under a name, then you call the template and hand it its inputs.",
-        "explain": "HTL spec (data-sly-template / data-sly-call): load the file with data-sly-use, call ${lib.card}, and pass parameters as expression options. The call scope isn't inherited, so values must be passed explicitly; missing parameters become empty strings.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, template and call.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "b": "data-sly-include doesn't call a named template, and template scope isn't inherited from the caller.",
-          "c": "data-sly-call needs a template object loaded first with data-sly-use, not a file name string.",
-          "d": "data-sly-template declares a template; it doesn't call one."
-        }
-      },
-      {
-        "id": "q76",
-        "section": "S2",
-        "type": "single",
-        "stem": "A wrapper <div class=\"teaser-frame\"> is only needed when model.framed is true. When it's false, the wrapper's children must still render, just without the <div>.",
-        "q": "Which attribute on the wrapper does that?",
-        "options": [
-          {
-            "id": "a",
-            "text": "data-sly-test=\"${model.framed}\""
-          },
-          {
-            "id": "b",
-            "text": "data-sly-unwrap=\"${!model.framed}\""
-          },
-          {
-            "id": "c",
-            "text": "data-sly-attribute.class=\"${model.framed}\""
-          },
-          {
-            "id": "d",
-            "text": "data-sly-element=\"${model.framed}\""
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "You want to drop the outer tag but keep everything inside it. Which statement removes only the tag?",
-        "explain": "HTL spec (data-sly-unwrap): removes the host element's tags while always keeping its content; the element is shown only when the expression is false.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-unwrap.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "a": "data-sly-test removes the element and its content when false, so the children would disappear too.",
-          "c": "data-sly-attribute only changes attributes; the <div> stays.",
-          "d": "data-sly-element changes the tag name; it can't remove the tag and keep the content."
-        }
-      },
-      {
-        "id": "q77",
-        "section": "S2",
-        "type": "single",
-        "stem": "Markup: <a href=\"${model.url}\" data-sly-attribute.target=\"${model.target}\">. An author left the target field empty, so model.target returns an empty string.",
-        "q": "What renders for target?",
-        "options": [
-          {
-            "id": "a",
-            "text": "target=\"\""
-          },
-          {
-            "id": "b",
-            "text": "The target attribute is left out entirely"
-          },
-          {
-            "id": "c",
-            "text": "target=\"null\""
-          },
-          {
-            "id": "d",
-            "text": "Nothing: the whole <a> is skipped"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "When the value for an attribute is blank, does HTL print an empty attribute or drop it?",
-        "explain": "HTL spec (data-sly-attribute): an empty string removes the attribute; so does false for boolean attributes and an empty array. The element itself still renders.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-attribute.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "a": "The spec removes the attribute for an empty string rather than printing it empty.",
-          "c": "An empty string isn't turned into the text 'null'.",
-          "d": "data-sly-attribute only affects the attribute; it never removes the element."
-        }
-      },
-      {
-        "id": "q78",
-        "section": "S2",
-        "type": "single",
-        "stem": "A rich text field stores author markup (<p>, <strong>, <a>). It must render as real markup on the page, but a pasted <script> must never execute.",
-        "q": "Which expression fits?",
-        "options": [
-          {
-            "id": "a",
-            "text": "${properties.text}"
-          },
-          {
-            "id": "b",
-            "text": "${properties.text @ context='unsafe'}"
-          },
-          {
-            "id": "c",
-            "text": "${properties.text @ context='html'}"
-          },
-          {
-            "id": "d",
-            "text": "${properties.text @ context='uri'}"
-          }
-        ],
-        "correct": [
-          "c"
-        ],
-        "plain": "You want formatting tags kept but dangerous tags stripped. Which display context filters markup instead of escaping or allowing everything?",
-        "explain": "HTL spec (display contexts): 'html' filters markup to remove dangerous tags. The default in an element body is 'text', which escapes every tag so it shows as visible text. 'unsafe' turns off XSS protection entirely.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, display contexts.",
-          "src": [
-            {
-              "t": "HTL Specification (Adobe)",
-              "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-            }
-          ]
-        },
-        "why": {
-          "a": "In an element body the default is 'text', which escapes the markup, so authors would see raw tags.",
-          "b": "'unsafe' disables escaping and XSS protection, so a <script> could get through.",
-          "d": "'uri' is for URL values such as href and src, not body markup."
-        }
-      },
-      {
-        "id": "q79",
-        "section": "S2",
-        "type": "single",
-        "stem": "A model is declared @Model(adaptables = Resource.class) and adds @ScriptVariable private Page currentPage. That field never gets populated, and the model fails to adapt.",
-        "q": "What's the most likely cause?",
-        "options": [
-          {
-            "id": "a",
-            "text": "@ScriptVariable reads the script bindings on the request, so the model needs to adapt from SlingHttpServletRequest"
-          },
-          {
-            "id": "b",
-            "text": "currentPage has to be injected with @ValueMapValue instead"
-          },
-          {
-            "id": "c",
-            "text": "Sling Models can't inject into private fields"
-          },
-          {
-            "id": "d",
-            "text": "@ScriptVariable only works inside a Sling servlet"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "currentPage is one of the objects a script gets handed. Where do those objects live, and can a model built from a plain resource reach them?",
-        "explain": "Apache Sling Models (Available Injectors): the script-bindings injector looks up objects in the script bindings, and applies to request objects carrying the Sling Bindings attribute. A Resource-adapted model has no request, so there are no bindings to read.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the Apache Sling Models injector table.",
-          "src": [
-            {
-              "t": "Apache Sling Models",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-            }
-          ]
-        },
-        "why": {
-          "b": "@ValueMapValue reads the resource's properties; currentPage isn't a property.",
-          "c": "Sling Models inject into private fields routinely; field visibility isn't the problem.",
-          "d": "Script bindings exist when a script renders the request (HTL included); a servlet isn't required."
-        }
-      },
-      {
-        "id": "q80",
-        "section": "S2",
-        "type": "single",
-        "stem": "A component node has a child node 'links' holding item0, item1 and item2 (a multifield). The model is @Model(adaptables = Resource.class) and should expose all three.",
-        "q": "Which field declaration gets them as a list in one injection?",
-        "options": [
-          {
-            "id": "a",
-            "text": "@ValueMapValue(name = \"links\") private List<Resource> links;"
-          },
-          {
-            "id": "b",
-            "text": "@ChildResource(name = \"links\") private List<Resource> links;"
-          },
-          {
-            "id": "c",
-            "text": "@RequestAttribute(name = \"links\") private List<Resource> links;"
-          },
-          {
-            "id": "d",
-            "text": "@OSGiService private List<Resource> links;"
-          }
-        ],
-        "correct": [
-          "b"
-        ],
-        "plain": "'links' is a child node with its own children, not a property. Which injector reaches into child nodes?",
-        "explain": "Apache Sling Models: the child-resources injector gets a child resource by name and applies to Resource adaptables. With a parameterized List, it returns all child resources under the named resource.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against the Apache Sling Models docs.",
-          "src": [
-            {
-              "t": "Apache Sling Models",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-            }
-          ]
-        },
-        "why": {
-          "a": "@ValueMapValue reads properties of this resource; 'links' is a child node, not a property.",
-          "c": "Request attributes are values set on the request, and this model doesn't even adapt from a request.",
-          "d": "@OSGiService injects OSGi services, not content."
-        }
-      },
-      {
-        "id": "q81",
-        "section": "S2",
-        "type": "single",
-        "stem": "The project's proxy of the Core Components Title must return the title in uppercase. Everything else about the Title model stays the same.",
-        "q": "What's Adobe's documented way to do this?",
-        "options": [
-          {
-            "id": "a",
-            "text": "Write a model for the proxy that injects the core model with @Self @Via(type = ResourceSuperType.class), delegates every method, and overrides only getText()"
-          },
-          {
-            "id": "b",
-            "text": "Copy the core Title model class into the project and edit getText()"
-          },
-          {
-            "id": "c",
-            "text": "Edit the Core Components code so getText() uppercases"
-          },
-          {
-            "id": "d",
-            "text": "Change the proxy's sling:resourceSuperType to point at a new custom component"
-          }
-        ],
-        "correct": [
-          "a"
-        ],
-        "plain": "You can't change Adobe's Title code, and its model isn't open for you to copy. How do you wrap it and change one method?",
-        "explain": "Adobe (Customizing Core Components): the models are private, so their logic is extended with a Sling delegation pattern. The example injects the core model with @Self @Via(type = ResourceSuperType.class) and overrides one method. Adobe also says never to modify Core Components code directly.",
-        "audit": {
-          "ver": "verified",
-          "note": "Self-authored item, Oct 22, 2026. Checked against Adobe's Customizing Core Components page and the Sling Models @Via docs.",
-          "src": [
-            {
-              "t": "Customizing Core Components",
-              "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/customizing"
-            },
-            {
-              "t": "Apache Sling Models",
-              "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-            }
-          ]
-        },
-        "why": {
-          "b": "Adobe says the models are private and must be extended by delegation, not copied.",
-          "c": "Adobe says never to modify Core Components code directly.",
-          "d": "Repointing the supertype drops the core Title's logic instead of extending it."
-        }
+        "id": "d",
+        "text": "audit.log"
       }
-    ];
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "Someone wants to know which person pushed a page live and when. Which log keeps a record of people doing things to content?",
+    "explain": "Publishing is an action that changes something, and audit.log records who did what and when for those actions. access.log only shows who requested a URL, request.log shows timing without the user who made a change, and error.log only records failures.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "KB: Enabling and Managing Audit Logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-24740"
+        }
+      ]
+    },
+    "why": {
+      "a": "error.log only records failures, and nothing failed.",
+      "b": "request.log shows timing, not who made a change.",
+      "c": "access.log shows who requested a URL, not who published it."
+    }
+  },
+  {
+    "id": "q52",
+    "section": "S5",
+    "type": "single",
+    "stem": "Authors report that a news listing on Publish still shows yesterday's headline about ten minutes after a successful activation. Other pages update normally.",
+    "q": "What is the most likely component to investigate first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The /filter section, since it decides what is cached"
+      },
+      {
+        "id": "b",
+        "text": "The browser cache on the authors' machines"
+      },
+      {
+        "id": "c",
+        "text": "The Sling Model behind the listing component"
+      },
+      {
+        "id": "d",
+        "text": "The Dispatcher flush agent and invalidation for that path"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "The content was published but the live site still shows the old version. Which part of the system is responsible for throwing away the old cached copy?",
+    "explain": "Stale content right after publishing points to invalidation: the flush agent or /invalidate rules decide when cached files get cleared. /filter only decides which requests are allowed in, not caching. The model renders fresh output when it's actually called. A browser cache wouldn't affect only one page for every visitor.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Dispatcher: Configure AEM Dispatcher",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
+        },
+        {
+          "t": "Dispatcher: Invalidate Cached Pages",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/page-invalidate"
+        }
+      ]
+    },
+    "why": {
+      "a": "/filter decides which requests are allowed in, not what's cached or when it's cleared.",
+      "b": "A browser cache wouldn't make one page stale for every visitor.",
+      "c": "The model renders fresh output whenever it's actually called; the stale copy is a cache problem."
+    }
+  },
+  {
+    "id": "q53",
+    "section": "S5",
+    "type": "multi",
+    "stem": "On an AEMaaCS dev environment, a custom OSGi service is behaving as though one of its configured values is missing.",
+    "q": "Which two Developer Console status views give the most direct evidence? (Choose two.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sling Jobs"
+      },
+      {
+        "id": "b",
+        "text": "Bundles"
+      },
+      {
+        "id": "c",
+        "text": "Configurations"
+      },
+      {
+        "id": "d",
+        "text": "Components"
+      },
+      {
+        "id": "e",
+        "text": "OSGi Services"
+      }
+    ],
+    "correct": [
+      "c",
+      "d"
+    ],
+    "plain": "A service seems to be missing a setting. Which two status pages show the settings that exist and the values the component actually received?",
+    "explain": "Adobe: Configurations lists property/value pairs per component, and Components shows each component's state and the values actually bound to it, including ones injected from environment variables, which Configurations doesn't show. OSGi Services lists services and the bundles that provide and use them, not config values.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer changed: Configurations + Components, not OSGi Services.",
+      "src": [
+        {
+          "t": "Debugging AEMaaCS with the Developer Console",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/developer-console"
+        }
+      ]
+    },
+    "why": {
+      "a": "Sling Jobs shows job queues, not configuration.",
+      "b": "Bundles shows whether code is installed and active, not config values.",
+      "c": "Correct: Configurations lists the property values per component.",
+      "d": "Correct: Components shows the values actually bound to each component, including ones from environment variables.",
+      "e": "OSGi Services lists services and which bundles provide and use them, not their config values."
+    }
+  },
+  {
+    "id": "q54",
+    "section": "S5",
+    "type": "single",
+    "stem": "A page on the local SDK renders blank where a custom component should be. The browser console is clean and the network tab shows a 200 for the page.",
+    "q": "What should you do first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clear the browser cache and reload the page again"
+      },
+      {
+        "id": "b",
+        "text": "Check error.log for an exception from that request"
+      },
+      {
+        "id": "c",
+        "text": "Rebuild and redeploy the project with Maven"
+      },
+      {
+        "id": "d",
+        "text": "Delete the component node from the page and re-add it"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "Nothing looks wrong in the browser, but the component didn't show up. Where do you look before changing anything?",
+    "explain": "When the browser shows no error, the failure happened on the server, so the first step is to gather server evidence in error.log. Rebuilding, deleting nodes and clearing caches are all actions taken before you know the cause.",
+    "audit": {
+      "ver": "partial",
+      "note": "Reasoning item (gather server evidence first). The log source is confirmed; the rule itself isn't stated on one Adobe page.",
+      "src": [
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "a": "Clearing caches is an action taken before you know the cause; the browser already shows no error.",
+      "c": "Rebuilding before checking the logs skips the evidence step.",
+      "d": "Deleting nodes is destructive and comes before you know the cause."
+    }
+  },
+  {
+    "id": "q55",
+    "section": "S5",
+    "type": "single",
+    "stem": "After a deploy, a new servlet never responds. In /system/console/bundles the project's core bundle shows the state Installed instead of Active.",
+    "q": "What does that state most likely indicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The bundle is waiting for a scheduled activation window"
+      },
+      {
+        "id": "b",
+        "text": "It has an unresolved dependency, such as a missing package import"
+      },
+      {
+        "id": "c",
+        "text": "The servlet's OSGi config has a typo in one property value"
+      },
+      {
+        "id": "d",
+        "text": "The Dispatcher is blocking the servlet's path on the publish tier"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "The code got uploaded but never switched on. What usually stops an OSGi bundle from going from 'installed' to 'running'?",
+    "explain": "An Installed bundle couldn't resolve. Usually it imports a package that nothing exports at the right version. The bundle detail page lists the failing imports. Activation windows don't exist, and a Dispatcher block or a wrong config value wouldn't change the bundle state.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Debugging AEM SDK: OSGi web console",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-sdk/osgi-web-consoles"
+        },
+        {
+          "t": "Debugging AEMaaCS with the Developer Console",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/developer-console"
+        }
+      ]
+    },
+    "why": {
+      "a": "Activation windows don't exist in OSGi.",
+      "c": "A wrong config value doesn't keep a bundle from resolving.",
+      "d": "A Dispatcher block doesn't change a bundle's state."
+    }
+  },
+  {
+    "id": "q56",
+    "section": "S5",
+    "type": "single",
+    "stem": "A clientlib defined under /apps/my-site/clientlibs/site loads fine on author in CRXDE preview, but on Publish the page requests /etc.clientlibs/my-site/clientlibs/site.css and gets a 404.",
+    "q": "Which property is most likely missing on the clientlib folder?",
+    "options": [
+      {
+        "id": "a",
+        "text": "embed=[...]"
+      },
+      {
+        "id": "b",
+        "text": "jsProcessor=[min:gcc]"
+      },
+      {
+        "id": "c",
+        "text": "dependencies=[...]"
+      },
+      {
+        "id": "d",
+        "text": "allowProxy=true"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "Your CSS lives in /apps but the page asks for it through a public /etc.clientlibs/ address and can't find it. Which setting lets that public address work?",
+    "explain": "Adobe: clientlibs live under /apps, and the proxy servlet serves them at /etc.clientlibs only when allowProxy=true is set on the folder. embed and dependencies decide how libraries are combined, and jsProcessor sets minification.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation fixed to Adobe's wording.",
+      "src": [
+        {
+          "t": "AEMaaCS: Client-Side Libraries",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/clientlibs"
+        }
+      ]
+    },
+    "why": {
+      "a": "embed combines libraries; it doesn't make /apps clientlibs reachable through /etc.clientlibs.",
+      "b": "jsProcessor sets minification; it doesn't enable the proxy.",
+      "c": "dependencies orders libraries; it doesn't enable the proxy."
+    }
+  },
+  {
+    "id": "q57",
+    "section": "S5",
+    "type": "single",
+    "stem": "An ops engineer needs to force-clear the cached copy of /content/my-site/en/offers from the Dispatcher without publishing anything.",
+    "q": "Which request does that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "DELETE /content/my-site/en/offers.html on the Dispatcher host, with CQ-Handle: /content/my-site/en/offers"
+      },
+      {
+        "id": "b",
+        "text": "POST /bin/replicate.json with cmd=Deactivate and path=/content/my-site/en/offers on Author"
+      },
+      {
+        "id": "c",
+        "text": "POST /dispatcher/invalidate.cache with CQ-Action: Activate and CQ-Handle: /content/my-site/en/offers"
+      },
+      {
+        "id": "d",
+        "text": "GET /dispatcher/invalidate.cache?path=/content/my-site/en/offers with CQ-Action: Activate"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You want the cache to drop its saved copy of one page. What is the documented way to tell the Dispatcher to do that?",
+    "explain": "Adobe's Dispatcher doc gives this exact form: POST /dispatcher/invalidate.cache with CQ-Action: Activate and a CQ-Handle path. The GET isn't the documented request, deactivating would unpublish the page, and DELETE isn't how Dispatcher is flushed.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation trimmed to what Adobe documents.",
+      "src": [
+        {
+          "t": "Dispatcher: Invalidate Cached Pages",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/page-invalidate"
+        }
+      ]
+    },
+    "why": {
+      "a": "DELETE isn't how the Dispatcher is flushed; the documented request is the invalidate POST.",
+      "b": "Deactivating would unpublish the page, and the stem says publish nothing.",
+      "d": "Not the documented request: invalidation is a POST with CQ-Action and CQ-Handle headers."
+    }
+  },
+  {
+    "id": "q58",
+    "section": "S5",
+    "type": "single",
+    "stem": "Users say every page on Publish got slow this afternoon. Error volume hasn't changed.",
+    "q": "Which log gives you the per-request durations to confirm and narrow it down?",
+    "options": [
+      {
+        "id": "a",
+        "text": "stdout.log"
+      },
+      {
+        "id": "b",
+        "text": "audit.log"
+      },
+      {
+        "id": "c",
+        "text": "request.log"
+      },
+      {
+        "id": "d",
+        "text": "history.log"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "Pages feel slow but nothing is crashing. Which log writes down how long each request took?",
+    "explain": "Adobe: request.log has a request line and a response line per request, including the response time in milliseconds. On AEMaaCS the same data is in the aemrequest log. audit.log tracks changes, and stdout.log isn't request timing.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation adds the AEMaaCS log name.",
+      "src": [
+        {
+          "t": "KB: Examples of request.log analysis",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-21309"
+        },
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "a": "stdout.log isn't where request timing is recorded.",
+      "b": "audit.log records who changed things, not request durations.",
+      "d": "history.log isn't where request timing is recorded."
+    }
+  },
+  {
+    "id": "q59",
+    "section": "S2",
+    "type": "single",
+    "stem": "A model exposes completion = -0.42 (a ratio). The design shows it as -42%.",
+    "q": "Which HTL expression produces -42%?",
+    "options": [
+      {
+        "id": "a",
+        "text": "${'#%' @ format=model.completion}"
+      },
+      {
+        "id": "b",
+        "text": "${'#' @ format=model.completion * 100}%"
+      },
+      {
+        "id": "c",
+        "text": "${'-#%' @ format=model.completion}"
+      },
+      {
+        "id": "d",
+        "text": "${model.completion @ percentage=100}"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You have a decimal like -0.42 and want it shown as a percentage. Which HTL formatting pattern does the multiplying and adds the minus sign for you?",
+    "explain": "HTL number patterns (per the HTL spec): % multiplies by 100 and shows a percent sign, and negative numbers get their minus automatically, so #% gives -42%. Adding your own minus (c) doubles it. percentage isn't an HTL option, and HTL expressions have no arithmetic operators.",
+    "audit": {
+      "ver": "verified",
+      "note": "The spec's own example: '#%' on -3.14 gives -314%.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "b": "HTL expressions have no arithmetic operators, so '* 100' isn't allowed.",
+      "c": "HTL adds the minus automatically for negative numbers, so adding your own doubles it.",
+      "d": "percentage isn't an HTL option."
+    }
+  },
+  {
+    "id": "q60",
+    "section": "S2",
+    "type": "single",
+    "stem": "In HTL: <sly data-sly-use.tabs=\"${'com.example.TabsModel' @ maxTabs=4}\"/>. The model adapts from SlingHttpServletRequest.",
+    "q": "How should TabsModel read maxTabs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "@RequestAttribute(name = \"maxTabs\")"
+      },
+      {
+        "id": "b",
+        "text": "@ValueMapValue(name = \"maxTabs\")"
+      },
+      {
+        "id": "c",
+        "text": "@ScriptVariable(name = \"maxTabs\")"
+      },
+      {
+        "id": "d",
+        "text": "@OSGiService(filter = \"(maxTabs=4)\")"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "The HTL file hands the model a value when it loads it. Where does that value end up, so the model can pick it up?",
+    "explain": "Parameters passed through data-sly-use reach a Sling Model as request attributes, which @RequestAttribute reads. @ValueMapValue reads properties on the content node, @ScriptVariable reads HTL script bindings such as currentPage, and @OSGiService injects a service.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Apache Sling: HTL Scripting Engine",
+          "u": "https://sling.apache.org/documentation/bundles/scripting/scripting-htl.html"
+        },
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        }
+      ]
+    },
+    "why": {
+      "b": "@ValueMapValue reads properties on the content node, not values passed from HTL.",
+      "c": "@ScriptVariable reads HTL script bindings such as currentPage.",
+      "d": "@OSGiService injects an OSGi service."
+    }
+  },
+  {
+    "id": "q61",
+    "section": "S2",
+    "type": "single",
+    "stem": "A model has eight injected fields. Several are legitimately empty on many pages, and when any one is missing the whole model comes back null.",
+    "q": "What is the cleanest fix that applies to every field at once?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set injectionStrategy = InjectionStrategy.OPTIONAL on @Model"
+      },
+      {
+        "id": "b",
+        "text": "Set defaultInjectionStrategy = DefaultInjectionStrategy.OPTIONAL on @Model"
+      },
+      {
+        "id": "c",
+        "text": "Add @Optional to each field, so every field becomes optional"
+      },
+      {
+        "id": "d",
+        "text": "Wrap the adaptTo() call in a try/catch block inside the HTL"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You want every field in the class to be allowed to be missing, without editing each field. Which class-wide setting does that?",
+    "explain": "defaultInjectionStrategy on @Model is the class-level switch. @Optional and injectionStrategy are field-level, so (c) works but isn't 'all at once', and (a) puts a field-level attribute name on the wrong annotation. HTL has no try/catch.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "WKND tutorial: Custom Component (Adobe)",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/custom-component"
+        },
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        },
+        {
+          "t": "Sling Models @ValueMapValue javadoc",
+          "u": "https://sling.apache.org/apidocs/sling14/org/apache/sling/models/annotations/injectorspecific/ValueMapValue.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "injectionStrategy is the field-level attribute; on @Model the class-level one is defaultInjectionStrategy.",
+      "c": "It works, but it's per field. The question asks for one setting that covers every field.",
+      "d": "HTL has no try/catch."
+    }
+  },
+  {
+    "id": "q62",
+    "section": "S2",
+    "type": "single",
+    "stem": "You need a custom workflow step that sets a reviewed-date property on the payload page.",
+    "q": "Which declaration is correct for AEMaaCS?",
+    "options": [
+      {
+        "id": "a",
+        "text": "@Model(adaptables = WorkItem.class, name = \"Stamp date\") public class StampStep implements WorkflowProcess"
+      },
+      {
+        "id": "b",
+        "text": "@Component(service = WorkflowProcess.class, property = \"process.label=Stamp date\") public class StampStep implements WorkflowProcess"
+      },
+      {
+        "id": "c",
+        "text": "@Component(service = Servlet.class, property = \"process.label=Stamp date\") public class StampStep implements WorkflowProcess"
+      },
+      {
+        "id": "d",
+        "text": "@Component(property = \"process.label=Stamp date\") public class StampStep extends WorkflowProcess"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "To make a custom step, what kind of Java class do you write and how do you register it so it shows up in the workflow editor?",
+    "explain": "WorkflowProcess is an interface, so you implement it, and the class is registered as an OSGi service of that type with process.label naming it in the Process Step dropdown. You can't extend an interface (d). Registering as a Servlet (c) hides it from the workflow engine. Sling Models (a) aren't workflow steps.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Custom Process Step (tutorial)",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/forms/adaptive-forms/custom-process-step-aem-workflow"
+        }
+      ]
+    },
+    "why": {
+      "a": "Sling Models aren't workflow steps.",
+      "c": "Registered as a Servlet, the class is hidden from the workflow engine.",
+      "d": "WorkflowProcess is an interface: you implement it, you can't extend it."
+    }
+  },
+  {
+    "id": "q63",
+    "section": "S2",
+    "type": "single",
+    "stem": "A developer edits a workflow model in the model editor but forgets to click Sync. A launcher then starts that workflow.",
+    "q": "Which version runs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The edited version, read live from /conf"
+      },
+      {
+        "id": "b",
+        "text": "The copy under /etc/workflow/models, synced on save"
+      },
+      {
+        "id": "c",
+        "text": "The previous runtime copy under /var/workflow/models"
+      },
+      {
+        "id": "d",
+        "text": "Neither; unsynced models are disabled until synced"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You changed the plan but didn't publish the change to the engine. Does the engine use your draft or the last version it was given?",
+    "explain": "The engine executes the runtime copy in /var. Edits in /conf take effect only when Sync writes a new runtime copy. Unsynced models aren't disabled, and /etc is the legacy workflow location.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEM: Creating Workflow Models",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/extending-aem/extending-workflows/workflows-models.html?lang=en"
+        }
+      ]
+    },
+    "why": {
+      "a": "The engine runs the runtime copy in /var, not the design copy in /conf.",
+      "b": "/etc is the legacy workflow location; the runtime copy is in /var.",
+      "d": "Unsynced models aren't disabled; the last synced copy keeps running."
+    }
+  },
+  {
+    "id": "q64",
+    "section": "S2",
+    "type": "single",
+    "stem": "A team wants authors to be able to choose between “Dark” and “Light” variants of the Teaser component only, without affecting any other component.",
+    "q": "Where should the CSS classes be configured?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Allowed Styles on the Layout Container's policy"
+      },
+      {
+        "id": "b",
+        "text": "A clientlib category added to the Page Policy"
+      },
+      {
+        "id": "c",
+        "text": "Allowed Styles on the Teaser's policy"
+      },
+      {
+        "id": "d",
+        "text": "Default CSS Classes on the Teaser's policy"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "Authors need a choice, and it should only apply to one component. Where do you put the list of style choices?",
+    "explain": "Choices for authors = Allowed Styles (the Style System), and putting them on the Teaser's own policy scopes them to the Teaser. Default CSS Classes are always applied with no choice. The Layout Container policy styles the container. A Page Policy clientlib only loads CSS and JS.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEMaaCS: Style System",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/authoring/page-editor/style-system"
+        },
+        {
+          "t": "Using Core Components",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
+        }
+      ]
+    },
+    "why": {
+      "a": "The Layout Container's policy styles the container, not the Teaser.",
+      "b": "A clientlib only loads CSS and JS; it gives authors no choice.",
+      "d": "Default CSS Classes are always applied; authors get no choice."
+    }
+  },
+  {
+    "id": "q65",
+    "section": "S1",
+    "type": "single",
+    "stem": "A new FAQ component is deployed with componentGroup=\"My Site - Content\", but authors don't see it in the component browser on pages built from the Article template.",
+    "q": "What needs to change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set the FAQ component's jcr:title to match the Article template's name so it shows up"
+      },
+      {
+        "id": "b",
+        "text": "Add a clientlib for the FAQ component to the Article template's Page Policy"
+      },
+      {
+        "id": "c",
+        "text": "Allow the FAQ component (or its group) in the Article template's Layout Container policy"
+      },
+      {
+        "id": "d",
+        "text": "Add the FAQ component to the Article template's Initial Content so authors can drop it"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "The component exists, but authors can't add it. Which setting decides which components are allowed in that part of the page?",
+    "explain": "The container that accepts drops (the Layout Container) holds the allowed-components list in its policy. Initial Content only pre-places components on new pages. A clientlib loads assets, and the title has no effect on whether a component is allowed.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "Using Core Components",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"
+        }
+      ]
+    },
+    "why": {
+      "a": "The title has no effect on whether a component is allowed.",
+      "b": "A clientlib loads assets; it doesn't allow a component.",
+      "d": "Initial Content only pre-places components on new pages; it doesn't make them droppable."
+    }
+  },
+  {
+    "id": "q66",
+    "section": "S4",
+    "type": "single",
+    "stem": "An AEMaaCS project needs a new Lucene index for a custom product search.",
+    "q": "Where and how should the definition be delivered?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In ui.apps under _oak_index/ with a versioned name like acme.productSearch-1-custom-1"
+      },
+      {
+        "id": "b",
+        "text": "Created in CRXDE on production under /oak:index, then exported into ui.apps"
+      },
+      {
+        "id": "c",
+        "text": "In ui.content under /etc/oak:indexes with a versioned name like productSearch-1"
+      },
+      {
+        "id": "d",
+        "text": "In repository.xml in the quickstart folder, added to the project's dispatcher config"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "On the cloud version you can't change the repository by hand. How do you ship a new search index?",
+    "explain": "Adobe: index changes on AEMaaCS ship through deployments, under ui.apps/.../_oak_index with a filter entry. Customized out-of-the-box indexes append -custom-<n>; fully custom ones also take a prefix such as acme. to avoid clashes. Only lucene indexes are supported, and changing production directly breaks CI/CD.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Answer fixed: fully custom indexes need a prefix too.",
+      "src": [
+        {
+          "t": "AEMaaCS: Content Search and Indexing",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/operations/indexing.html?lang=en"
+        }
+      ]
+    },
+    "why": {
+      "b": "Changing production directly breaks CI/CD; AEMaaCS index changes ship through deployments.",
+      "c": "/etc/oak:indexes isn't an index location; definitions go under /oak:index (_oak_index in code).",
+      "d": "repository.xml isn't how indexes are defined."
+    }
+  },
+  {
+    "id": "q67",
+    "section": "S4",
+    "type": "multi",
+    "stem": "On AEM 6.5, a package that registers a new JCR namespace replicates to Publish and the queue blocks. Other content replicates normally.",
+    "q": "Which two causes are most likely? (Choose two.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "The admin user's password expired"
+      },
+      {
+        "id": "b",
+        "text": "The replication user lacks jcr:namespaceManagement at the repository level"
+      },
+      {
+        "id": "c",
+        "text": "The Oak index for the content is out of date"
+      },
+      {
+        "id": "d",
+        "text": "The replication user lacks read/write on the target content path"
+      },
+      {
+        "id": "e",
+        "text": "The Dispatcher flush agent is disabled"
+      }
+    ],
+    "correct": [
+      "b",
+      "d"
+    ],
+    "plain": "Replication logs in as a specific service account, not admin. What would that account need to be able to do for this package to land?",
+    "explain": "Replication writes to Publish as the replication (transport) user, so failures come down to that user's privileges: write access where the content lands, plus jcr:namespaceManagement for registering the namespace. The admin's password doesn't matter, a disabled flush agent wouldn't block the replication queue, and indexes don't affect replication.",
+    "audit": {
+      "ver": "verified",
+      "src": [
+        {
+          "t": "AEM 6.5: Troubleshooting Replication",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/troubleshoot-rep"
+        }
+      ]
+    },
+    "why": {
+      "a": "Replication runs as the replication user, not the admin.",
+      "b": "Correct: registering a namespace needs jcr:namespaceManagement at the repository level.",
+      "c": "Indexes don't affect replication.",
+      "d": "Correct: the replication user also needs read and write where the content is installed.",
+      "e": "The flush agent clears the cache; it doesn't block the replication queue."
+    }
+  },
+  {
+    "id": "q68",
+    "section": "S4",
+    "type": "single",
+    "stem": "An on-prem 6.5 team needs to apply the latest service pack with the least disruption to authors and site visitors.",
+    "q": "Which approach fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Apply it to Publish only, leaving Author on the old version until users report issues"
+      },
+      {
+        "id": "b",
+        "text": "Apply it to production first, since that's where real issues show up quickly"
+      },
+      {
+        "id": "c",
+        "text": "Skip service packs until a user reports a bug that one of them would fix"
+      },
+      {
+        "id": "d",
+        "text": "Apply it on a staging copy of prod, validate, then patch prod in a planned window"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "You need to upgrade without breaking anything for users. Is the safe move to try it somewhere else first, or go straight to the live site?",
+    "explain": "Minimal disruption means staged and validated: test on a prod-like stage, then apply to production in a planned window. Going straight to prod or waiting for bug reports is reactive and risky, and running different versions on Author and Publish causes problems of its own. On AEMaaCS, Adobe applies updates through the pipeline instead.",
+    "audit": {
+      "ver": "partial",
+      "note": "No AEM 6.5 service-pack page was found. Adobe's AEMaaCS update flow (dev, then stage, then prod) follows the same staged pattern.",
+      "src": [
+        {
+          "t": "AEMaaCS: AEM Version Updates",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/deploying/aem-version-updates"
+        }
+      ]
+    },
+    "why": {
+      "a": "Running different versions on Author and Publish causes problems of its own.",
+      "b": "Going straight to production skips validation, the opposite of least disruption.",
+      "c": "Waiting for bug reports is reactive and leaves known fixes unapplied."
+    }
+  },
+  {
+    "id": "q69",
+    "section": "S4",
+    "type": "single",
+    "stem": "A job that should offload from one 6.5 author instance to another never moves. The topology view shows each instance alone.",
+    "q": "Which service is responsible for instances discovering each other?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Topology Offloading Bridge"
+      },
+      {
+        "id": "b",
+        "text": "Cluster Heartbeat Servlet"
+      },
+      {
+        "id": "c",
+        "text": "Replication Agent Manager"
+      },
+      {
+        "id": "d",
+        "text": "Sling Discovery"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "Two servers can't see each other, so they can't share work. Which built-in service lets AEM instances find each other?",
+    "explain": "Adobe: offloading is built on Apache Sling Discovery, whose Discovery Service runs on each instance and joins the topology through a Topology Connector. The three other names are invented.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Explanation fixed: Topology Connector is real.",
+      "src": [
+        {
+          "t": "AEM 6.5: Offloading Jobs",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-65/deploying/configuring/offloading.html?lang=en"
+        }
+      ]
+    },
+    "why": {
+      "a": "Invented name.",
+      "b": "Invented name.",
+      "c": "Invented name."
+    }
+  },
+  {
+    "id": "q70",
+    "section": "S3",
+    "type": "single",
+    "stem": "A developer adds a new OSGi config for a factory service that should exist twice on Publish only, with different settings each time.",
+    "q": "Which file layout is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "/conf/my-site/osgiconfig/config.publish/com.example.Feed.cfg.json holding both news and events"
+      },
+      {
+        "id": "b",
+        "text": "/libs/my-site/osgiconfig/config.publish/com.example.Feed~news.cfg.json and ...~events.cfg.json"
+      },
+      {
+        "id": "c",
+        "text": "/apps/my-site/osgiconfig/config/com.example.Feed~news.cfg.json and ...~events.cfg.json"
+      },
+      {
+        "id": "d",
+        "text": "/apps/my-site/osgiconfig/config.publish/com.example.Feed~news.cfg.json and ...~events.cfg.json"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "You want two copies of one service's settings, used only on Publish. What folder name targets Publish, and how do you name each copy?",
+    "explain": "Configs go under /apps/<project>/osgiconfig/config.<runmode>, so Publish-only means config.publish, with one file per factory instance. Adobe's OSGi page writes the name as <factoryPID>-<name>.cfg.json and its logging page uses ~name, so the separator isn't the point. (c) has no publish runmode, (a) is /conf, and /libs is Adobe's.",
+    "audit": {
+      "ver": "corrected",
+      "note": "Fixed: Adobe's own docs use both - and ~ for factory names, so the old 'dash is the old style' claim is gone.",
+      "src": [
+        {
+          "t": "AEMaaCS: Configuring OSGi",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/implementing/deploying/configuring-osgi.html"
+        },
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "a": "/conf isn't where OSGi configs go, and one file can't define two factory instances.",
+      "b": "/libs is Adobe's; your code goes in /apps.",
+      "c": "The plain config folder has no runmode, so it would apply to Author too."
+    }
+  },
+  {
+    "id": "q71",
+    "section": "S5",
+    "type": "single",
+    "stem": "An AEMaaCS site's marketing team wants to know what share of all Publish traffic is answered from cache without ever reaching AEM, so they can push that number up.",
+    "q": "Which log should the developer download from Cloud Manager to measure it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Publish request log (aemrequest)"
+      },
+      {
+        "id": "b",
+        "text": "The CDN log for the Publish service"
+      },
+      {
+        "id": "c",
+        "text": "The Author access log (aemaccess)"
+      },
+      {
+        "id": "d",
+        "text": "The Publish Dispatcher log (aemdispatcher)"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "On Cloud Service, the CDN sits in front of everything. Which log sees every visitor request, including the ones the CDN answers by itself?",
+    "explain": "Adobe's cache hit ratio guide uses only the CDN logs, downloaded per Publish environment in Cloud Manager. Each entry records a cache status: HIT (served by the CDN with no request to AEM), MISS (fetched from AEM) or PASS (never cached). Adobe suggests aiming for a ratio of 90% or higher. Logs behind the CDN never see its HITs, so they can't give the whole-site ratio.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against Adobe's CDN cache hit ratio guide.",
+      "src": [
+        {
+          "t": "CDN cache hit ratio analysis",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/caching/cdn-cache-hit-ratio-analysis"
+        },
+        {
+          "t": "CDN log analysis tooling",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/cloud-manager/devops/cdn-log-analysis"
+        },
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
+    },
+    "why": {
+      "a": "The request log is AEM's per-request timing log, behind both the CDN and the Dispatcher. CDN HITs never appear in it.",
+      "c": "Author isn't where site visitors' traffic goes, and an access log behind the CDN never sees CDN HITs.",
+      "d": "The Dispatcher sits behind the CDN, so requests the CDN answers as HITs never reach it. It can't show the share answered at the edge."
+    }
+  },
+  {
+    "id": "q72",
+    "section": "S2",
+    "type": "single",
+    "stem": "Near the top of a script, an <h2> renders only when ${properties.jcr:title} has a value. Lower down, a 'back to top' link should follow exactly the same condition.",
+    "q": "What's the cleanest way to reuse the condition?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Put data-sly-use.hasTitle=\"${properties.jcr:title}\" on the <h2>, then data-sly-test=\"${hasTitle}\" on the link"
+      },
+      {
+        "id": "b",
+        "text": "Repeat the full test on the link, because a data-sly-test identifier exists only inside its own element"
+      },
+      {
+        "id": "c",
+        "text": "Put data-sly-test.hasTitle=\"${properties.jcr:title}\" on the <h2>, then data-sly-test=\"${hasTitle}\" on the link"
+      },
+      {
+        "id": "d",
+        "text": "Wrap both elements in data-sly-list=\"${properties.jcr:title}\" and test ${item} on each element"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You already checked 'is there a title?' once. How do you save that answer under a name and check it again later in the same file?",
+    "explain": "HTL spec (data-sly-test): the identifier stores the test result as-is, and it's global to the script from its declaration onward, so a later element can test ${hasTitle}.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-test.",
+      "src": [
+        {
+          "t": "WKND tutorial: Custom Component (Adobe)",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/custom-component"
+        },
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "data-sly-use loads a Use-object (a model, script or template), not a test result.",
+      "b": "The spec makes the data-sly-test identifier global to the script after its declaration.",
+      "d": "data-sly-list iterates a collection; it isn't a way to store a condition."
+    }
+  },
+  {
+    "id": "q73",
+    "section": "S2",
+    "type": "single",
+    "stem": "A nav component loops with <li data-sly-list.page=\"${nav.pages}\">. The design needs an extra CSS class on the first <li> only.",
+    "q": "Which expression is true only for the first item?",
+    "options": [
+      {
+        "id": "a",
+        "text": "${page.first}"
+      },
+      {
+        "id": "b",
+        "text": "${nav.pages.isFirst}"
+      },
+      {
+        "id": "c",
+        "text": "${pageList.first}"
+      },
+      {
+        "id": "d",
+        "text": "${itemList.first}"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "The loop variable was renamed to 'page'. What is its status helper called, and which of its members means 'first'?",
+    "explain": "HTL spec (data-sly-list): naming the item 'page' makes the status variable pageList, with members index, count, first, middle, last, odd and even. itemList only exists when the item keeps the default name.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-list.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "'first' lives on the status variable, not on the item itself.",
+      "b": "Invented member; the list itself carries no position flags.",
+      "d": "itemList is the status variable only when the item keeps the default name 'item'. Here it's renamed, so it's pageList."
+    }
+  },
+  {
+    "id": "q74",
+    "section": "S2",
+    "type": "single",
+    "stem": "A page script includes its child node 'teaser'. The node's own resource type is a generic text component, but here it must render with my-site/components/teaser instead.",
+    "q": "Which HTL does that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "<div data-sly-include=\"my-site/components/teaser/teaser.html\"></div>"
+      },
+      {
+        "id": "b",
+        "text": "<div data-sly-resource=\"${'teaser' @ resourceType='my-site/components/teaser'}\"></div>"
+      },
+      {
+        "id": "c",
+        "text": "<div data-sly-use.teaser=\"${'teaser' @ resourceType='my-site/components/teaser'}\"></div>"
+      },
+      {
+        "id": "d",
+        "text": "<div data-sly-resource=\"${'teaser' @ selectors='teaser'}\"></div>"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You want to render the 'teaser' child node, but force it to use a different component's scripts. Which option overrides the resource type?",
+    "explain": "HTL spec (data-sly-resource): the resourceType option renders the given path with the script mapped to the overriding resource type. The other options are appendPath, prependPath, selectors, addSelectors and removeSelectors.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-resource.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "data-sly-include runs a script in the current context; it doesn't render the 'teaser' node as its own resource.",
+      "c": "data-sly-use loads a model or template; it doesn't render a resource.",
+      "d": "Selectors change which script of the same resource type is picked; they don't change the resource type."
+    }
+  },
+  {
+    "id": "q75",
+    "section": "S2",
+    "type": "single",
+    "stem": "Shared markup lives in /apps/my-site/components/shared/card-lib.html as <template data-sly-template.card=\"${@ title, link}\">…</template>. Another component needs to render one card.",
+    "q": "How does the other component's script render it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "<sly data-sly-template.card=\"${'/apps/my-site/components/shared/card-lib.html' @ title=model.title, link=model.url}\"/>"
+      },
+      {
+        "id": "b",
+        "text": "<sly data-sly-call=\"${'/apps/my-site/components/shared/card-lib.html' @ title=model.title, link=model.url}\"/>"
+      },
+      {
+        "id": "c",
+        "text": "<sly data-sly-use.lib=\"/apps/my-site/components/shared/card-lib.html\"/><sly data-sly-call=\"${lib.card @ title=model.title, link=model.url}\"/>"
+      },
+      {
+        "id": "d",
+        "text": "<sly data-sly-include=\"/apps/my-site/components/shared/card-lib.html\"/>, which picks up title and link from the caller's variables"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "The card template sits in another file. First you load that file under a name, then you call the template and hand it its inputs.",
+    "explain": "HTL spec (data-sly-template / data-sly-call): load the file with data-sly-use, call ${lib.card}, and pass parameters as expression options. The call scope isn't inherited, so values must be passed explicitly; missing parameters become empty strings.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, template and call.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "data-sly-template declares a template; it doesn't call one.",
+      "b": "data-sly-call needs a template object loaded first with data-sly-use, not a file name string.",
+      "d": "data-sly-include doesn't call a named template, and template scope isn't inherited from the caller."
+    }
+  },
+  {
+    "id": "q76",
+    "section": "S2",
+    "type": "single",
+    "stem": "A wrapper <div class=\"teaser-frame\"> is only needed when model.framed is true. When it's false, the wrapper's children must still render, just without the <div>.",
+    "q": "Which attribute on the wrapper does that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "data-sly-attribute.class=\"${model.framed}\""
+      },
+      {
+        "id": "b",
+        "text": "data-sly-test=\"${model.framed}\""
+      },
+      {
+        "id": "c",
+        "text": "data-sly-unwrap=\"${!model.framed}\""
+      },
+      {
+        "id": "d",
+        "text": "data-sly-element=\"${model.framed}\""
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "You want to drop the outer tag but keep everything inside it. Which statement removes only the tag?",
+    "explain": "HTL spec (data-sly-unwrap): removes the host element's tags while always keeping its content; the element is shown only when the expression is false.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-unwrap.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "data-sly-attribute only changes attributes; the <div> stays.",
+      "b": "data-sly-test removes the element and its content when false, so the children would disappear too.",
+      "d": "data-sly-element changes the tag name; it can't remove the tag and keep the content."
+    }
+  },
+  {
+    "id": "q77",
+    "section": "S2",
+    "type": "single",
+    "stem": "Markup: <a href=\"${model.url}\" data-sly-attribute.target=\"${model.target}\">. An author left the target field empty, so model.target returns an empty string.",
+    "q": "What renders for target?",
+    "options": [
+      {
+        "id": "a",
+        "text": "target=\"\", printed empty"
+      },
+      {
+        "id": "b",
+        "text": "Nothing: the whole <a> is skipped"
+      },
+      {
+        "id": "c",
+        "text": "target=\"null\", as text"
+      },
+      {
+        "id": "d",
+        "text": "The attribute is left out"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "When the value for an attribute is blank, does HTL print an empty attribute or drop it?",
+    "explain": "HTL spec (data-sly-attribute): an empty string removes the attribute; so does false for boolean attributes and an empty array. The element itself still renders.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, data-sly-attribute.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "The spec removes the attribute for an empty string rather than printing it empty.",
+      "b": "data-sly-attribute only affects the attribute; it never removes the element.",
+      "c": "An empty string isn't turned into the text 'null'."
+    }
+  },
+  {
+    "id": "q78",
+    "section": "S2",
+    "type": "single",
+    "stem": "A rich text field stores author markup (<p>, <strong>, <a>). It must render as real markup on the page, but a pasted <script> must never execute.",
+    "q": "Which expression fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "${properties.text @ context='html'}"
+      },
+      {
+        "id": "b",
+        "text": "${properties.text @ context='uri'}"
+      },
+      {
+        "id": "c",
+        "text": "${properties.text}"
+      },
+      {
+        "id": "d",
+        "text": "${properties.text @ context='unsafe'}"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You want formatting tags kept but dangerous tags stripped. Which display context filters markup instead of escaping or allowing everything?",
+    "explain": "HTL spec (display contexts): 'html' filters markup to remove dangerous tags. The default in an element body is 'text', which escapes every tag so it shows as visible text. 'unsafe' turns off XSS protection entirely.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the HTL spec, display contexts.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "b": "'uri' is for URL values such as href and src, not body markup.",
+      "c": "In an element body the default is 'text', which escapes the markup, so authors would see raw tags.",
+      "d": "'unsafe' disables escaping and XSS protection, so a <script> could get through."
+    }
+  },
+  {
+    "id": "q79",
+    "section": "S2",
+    "type": "single",
+    "stem": "A model is declared @Model(adaptables = Resource.class) and adds @ScriptVariable private Page currentPage. That field never gets populated, and the model fails to adapt.",
+    "q": "What's the most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "currentPage has to be injected with @ValueMapValue instead of @ScriptVariable"
+      },
+      {
+        "id": "b",
+        "text": "@ScriptVariable needs script bindings, so adapt from SlingHttpServletRequest"
+      },
+      {
+        "id": "c",
+        "text": "Sling Models can't inject into private fields, so currentPage must be public"
+      },
+      {
+        "id": "d",
+        "text": "@ScriptVariable only works when the model is used from inside a Sling servlet"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "currentPage is one of the objects a script gets handed. Where do those objects live, and can a model built from a plain resource reach them?",
+    "explain": "Apache Sling Models (Available Injectors): the script-bindings injector looks up objects in the script bindings, and applies to request objects carrying the Sling Bindings attribute. A Resource-adapted model has no request, so there are no bindings to read.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the Apache Sling Models injector table.",
+      "src": [
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "@ValueMapValue reads the resource's properties; currentPage isn't a property.",
+      "c": "Sling Models inject into private fields routinely; field visibility isn't the problem.",
+      "d": "Script bindings exist when a script renders the request (HTL included); a servlet isn't required."
+    }
+  },
+  {
+    "id": "q80",
+    "section": "S2",
+    "type": "single",
+    "stem": "A component node has a child node 'links' holding item0, item1 and item2 (a multifield). The model is @Model(adaptables = Resource.class) and should expose all three.",
+    "q": "Which field declaration gets them as a list in one injection?",
+    "options": [
+      {
+        "id": "a",
+        "text": "@OSGiService private List<Resource> links;"
+      },
+      {
+        "id": "b",
+        "text": "@RequestAttribute(name = \"links\") private List<Resource> links;"
+      },
+      {
+        "id": "c",
+        "text": "@ValueMapValue(name = \"links\") private List<Resource> links;"
+      },
+      {
+        "id": "d",
+        "text": "@ChildResource(name = \"links\") private List<Resource> links;"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "'links' is a child node with its own children, not a property. Which injector reaches into child nodes?",
+    "explain": "Apache Sling Models: the child-resources injector gets a child resource by name and applies to Resource adaptables. With a parameterized List, it returns all child resources under the named resource.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against the Apache Sling Models docs.",
+      "src": [
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "@OSGiService injects OSGi services, not content.",
+      "b": "Request attributes are values set on the request, and this model doesn't even adapt from a request.",
+      "c": "@ValueMapValue reads properties of this resource; 'links' is a child node, not a property."
+    }
+  },
+  {
+    "id": "q81",
+    "section": "S2",
+    "type": "single",
+    "stem": "The project's proxy of the Core Components Title must return the title in uppercase. Everything else about the Title model stays the same.",
+    "q": "What's Adobe's documented way to do this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Change the proxy's sling:resourceSuperType to a new custom component that has its own getText() model"
+      },
+      {
+        "id": "b",
+        "text": "A proxy model that gets the core model via @Self @Via(type = ResourceSuperType.class), delegates, and overrides getText()"
+      },
+      {
+        "id": "c",
+        "text": "Edit the Core Components Title model so getText() uppercases, then build Core Components into the project"
+      },
+      {
+        "id": "d",
+        "text": "Copy the core Title model class into the project's core bundle and edit getText() to uppercase the text"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "You can't change Adobe's Title code, and its model isn't open for you to copy. How do you wrap it and change one method?",
+    "explain": "Adobe (Customizing Core Components): the models are private, so their logic is extended with a Sling delegation pattern. The example injects the core model with @Self @Via(type = ResourceSuperType.class) and overrides one method. Adobe also says never to modify Core Components code directly.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Oct 22, 2026. Checked against Adobe's Customizing Core Components page and the Sling Models @Via docs.",
+      "src": [
+        {
+          "t": "Customizing Core Components",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/customizing"
+        },
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "Repointing the supertype drops the core Title's logic instead of extending it.",
+      "c": "Adobe says never to modify Core Components code directly.",
+      "d": "Adobe says the models are private and must be extended by delegation, not copied."
+    }
+  }
+];
   (Object.assign(Ms, SMs), As.push(...NEW_DRILLS), Yp.push(...NEW_GLOSSARY), Lf.push(...NEW_WEAK));
   /* ===== Oct 14 2026 update: helper + new UI blocks ===== */
   function wlab(n) {
@@ -14986,670 +14986,670 @@ Pacing     · up to 60 items / 100 min → ~1.3 min first pass, done ≈ min 75
     Object.assign(WEEK_NOTES, FINAL_NOTES),
     Lf.push(...FINAL_WEAK));
   var FINAL_NEW_DRILLS = [
-    {
-      "id": "q82",
-      "section": "S5",
-      "type": "single",
-      "stem": "On AEMaaCS, /content/my-site/en/pricing.html loads in about 40 ms. A developer searches the aemaccess and aemrequest logs for that request at that minute and finds nothing.",
-      "q": "What's the most likely explanation, and where's the evidence?",
-      "options": [
-        {
-          "id": "a",
-          "text": "The page was served from the Dispatcher or CDN cache, so it never reached AEM; check the CDN log's cache field and the aemdispatcher log"
-        },
-        {
-          "id": "b",
-          "text": "aemaccess logging is off by default on publish; enable it with a LogManager config"
-        },
-        {
-          "id": "c",
-          "text": "AEM logs only failed requests; successful ones appear in aemerror at INFO"
-        },
-        {
-          "id": "d",
-          "text": "Log forwarding lags by an hour; restart the publish tier to flush the logs"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "The page came back fast and AEM's own logs never saw it. What sits in front of AEM and can answer without asking it?",
-      "explain": "Adobe's logging page says requests served from the Dispatcher cache or the CDN are not reflected in AEM logs. The CDN log records cache HIT/MISS/PASS, and the aemdispatcher log shows the Dispatcher's cache action, so those are where this request shows up.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEMaaCS Logging page.",
-        "src": [
-          {
-            "t": "AEMaaCS: Logging",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/logging"
-          },
-          {
-            "t": "AEMaaCS: Debugging using logs",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
-          }
-        ]
+  {
+    "id": "q82",
+    "section": "S5",
+    "type": "single",
+    "stem": "On AEMaaCS, /content/my-site/en/pricing.html loads in about 40 ms. A developer searches the aemaccess and aemrequest logs for that request at that minute and finds nothing.",
+    "q": "What's the most likely explanation, and where's the evidence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Log forwarding lags by about an hour, so restart the publish tier to flush the pending logs to aemaccess"
       },
-      "why": {
-        "b": "Adobe documents the access and request logs as not configurable; there's no switch to turn them on.",
-        "c": "aemaccess and aemrequest record successful requests too; this request simply never reached AEM.",
-        "d": "Restarting isn't an evidence step, and customers don't restart AEMaaCS tiers."
+      {
+        "id": "b",
+        "text": "It was served from the Dispatcher or CDN cache and never reached AEM; check the CDN log's cache field"
+      },
+      {
+        "id": "c",
+        "text": "AEM logs only failed requests by default; successful ones appear in aemerror, and only at INFO level"
+      },
+      {
+        "id": "d",
+        "text": "aemaccess logging is off by default on publish; turn it on with a LogManager config in ui.config"
       }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "The page came back fast and AEM's own logs never saw it. What sits in front of AEM and can answer without asking it?",
+    "explain": "Adobe's logging page says requests served from the Dispatcher cache or the CDN are not reflected in AEM logs. The CDN log records cache HIT/MISS/PASS, and the aemdispatcher log shows the Dispatcher's cache action, so those are where this request shows up.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEMaaCS Logging page.",
+      "src": [
+        {
+          "t": "AEMaaCS: Logging",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/logging"
+        },
+        {
+          "t": "AEMaaCS: Debugging using logs",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"
+        }
+      ]
     },
-    {
-      "id": "q83",
-      "section": "S5",
-      "type": "single",
-      "stem": "A rewrite rule misbehaves only on the AEMaaCS stage environment. A developer wants trace-level rewrite logging there to watch each rule fire.",
-      "q": "What's the right approach?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Reproduce it with the Dispatcher SDK locally (DISP_RUN_MODE=stage) and raise REWRITE_LOG_LEVEL there; cloud logging can't go to trace"
-        },
-        {
-          "id": "b",
-          "text": "Set REWRITE_LOG_LEVEL=trace in conf.d/variables/global.var and deploy to stage"
-        },
-        {
-          "id": "c",
-          "text": "Raise the rewrite log level in the Developer Console's Configurations tab"
-        },
-        {
-          "id": "d",
-          "text": "Download aemhttpderror from Cloud Manager with the 'trace' option"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "The cloud caps how chatty the Dispatcher's logs can get. Where can you turn it all the way up?",
-      "explain": "Adobe's logging page says Dispatcher log levels in the cloud max out at debug (trace is local only) and that debugging rewrite rules in the cloud is not effectively possible; use the Dispatcher SDK. The SDK lets you simulate an environment with DISP_RUN_MODE and raise REWRITE_LOG_LEVEL.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEMaaCS Logging page and the Dispatcher tools validation/debug page.",
-        "src": [
-          {
-            "t": "AEMaaCS: Logging",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/logging"
-          },
-          {
-            "t": "AEMaaCS: Validating and debugging with Dispatcher tools",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/content-delivery/validation-debug"
-          }
-        ]
-      },
-      "why": {
-        "b": "Trace isn't available in the cloud; the maximum there is debug.",
-        "c": "The Developer Console is read-only and doesn't manage Dispatcher logging.",
-        "d": "Download Logs fetches what was logged; it can't change the level."
-      }
-    },
-    {
-      "id": "q84",
-      "section": "S5",
-      "type": "single",
-      "stem": "On AEMaaCS dev, GET /content/my-site/en.export.json should be answered by a servlet bound to the page resource type with the 'export' selector. Instead, the default JSON renderer answers.",
-      "q": "Which Developer Console tab tells you which servlet actually handles that request?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Servlets: enter the path, selectors, extension and method to see candidates in resolution order"
-        },
-        {
-          "id": "b",
-          "text": "Integrations"
-        },
-        {
-          "id": "c",
-          "text": "Repository"
-        },
-        {
-          "id": "d",
-          "text": "Status Dumps → Oak definitions"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "You want to ask the console 'who answers this exact URL?'. Which tab takes a URL's parts as input?",
-      "explain": "Adobe's Developer Console page: for a given path, selectors, extension and method, the Servlets tab lists the matching servlets in resolution order, so you can see which one won.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEM Developer Console page.",
-        "src": [
-          {
-            "t": "AEM Developer Console",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/aem-developer-console"
-          }
-        ]
-      },
-      "why": {
-        "b": "Integrations holds service credentials and developer tokens.",
-        "c": "Repository opens the read-only repository browser; it doesn't resolve servlets.",
-        "d": "Oak definitions list index definitions, not servlets."
-      }
-    },
-    {
-      "id": "q85",
-      "section": "S5",
-      "type": "multi",
-      "stem": "After a deploy to AEMaaCS dev, a new OSGi component never activates. The team suspects the bundle itself isn't resolving.",
-      "q": "Which TWO Developer Console views give the most direct evidence? (choose two)",
-      "options": [
-        {
-          "id": "a",
-          "text": "Java Packages"
-        },
-        {
-          "id": "b",
-          "text": "OSGi Bundles"
-        },
-        {
-          "id": "c",
-          "text": "Integrations"
-        },
-        {
-          "id": "d",
-          "text": "Configurations"
-        },
-        {
-          "id": "e",
-          "text": "Repository"
-        }
-      ],
-      "correct": [
-        "a",
-        "b"
-      ],
-      "plain": "If the bundle can't start, its components can't either. Which views show a bundle's state and the packages it couldn't import?",
-      "explain": "Adobe's Developer Console page: OSGi Bundles shows each bundle's actual state and its wired imports and exports; Java Packages explains why a bundle won't start (an unresolved import or a version mismatch). The documented fix is to match the AEM SDK API version or embed the dependency as an OSGi bundle.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEM Developer Console page.",
-        "src": [
-          {
-            "t": "AEM Developer Console",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/aem-developer-console"
-          }
-        ]
-      },
-      "why": {
-        "c": "Integrations is for credentials, not bundle resolution.",
-        "d": "Configurations shows whether a config exists; it won't explain a bundle that can't resolve.",
-        "e": "Repository browses content, not OSGi wiring."
-      }
-    },
-    {
-      "id": "q86",
-      "section": "S5",
-      "type": "single",
-      "stem": "With the Dispatcher SDK running on port 8080, /content/my-site/en/data.feed.json returns 404. The same URL returns 200 directly from the local publish on 4503.",
-      "q": "What's the best first step?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Run with DISP_LOG_LEVEL=Debug and look for a 'Filter rejects' line naming the matching rule"
-        },
-        {
-          "id": "b",
-          "text": "Add an allow rule for /* so every request passes, then retest"
-        },
-        {
-          "id": "c",
-          "text": "Look for a 403 in the httpd access log, since filter blocks return 403"
-        },
-        {
-          "id": "d",
-          "text": "Clear the browser cache and retry in a private window"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "Publish has the content; the Dispatcher won't hand it over. What evidence tells you which rule said no?",
-      "explain": "Adobe's KB on filter blocks: capture the exact URL, check the Dispatcher log for 'Filter rejects' and note the rule, then fix with an explicit allow and confirm you haven't over-opened access. Denied requests return 404. The SDK raises verbosity with DISP_LOG_LEVEL=Debug.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's KB ka-34606, the Dispatcher configuration page and the Dispatcher tools page.",
-        "src": [
-          {
-            "t": "KB: Dispatcher filter rules blocking requests",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-34606"
-          },
-          {
-            "t": "Dispatcher: Configure AEM Dispatcher",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
-          },
-          {
-            "t": "AEMaaCS: Validating and debugging with Dispatcher tools",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/content-delivery/validation-debug"
-          }
-        ]
-      },
-      "why": {
-        "b": "Allowing everything is a change without evidence, and it over-opens access.",
-        "c": "Dispatcher filter blocks return 404, not 403.",
-        "d": "Publish already serves it; the problem is server-side, not in the browser."
-      }
-    },
-    {
-      "id": "q87",
-      "section": "S5",
-      "type": "single",
-      "stem": "On AEMaaCS, an author republishes a Content Fragment. Pages that show it through a fragment component keep the old text from the Dispatcher cache. Earlier that day, republishing an Experience Fragment refreshed every page that used it.",
-      "q": "What explains the difference?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Out of the box only Experience Fragments invalidate the pages that reference them; a Content Fragment publish invalidates only the fragment's own path"
-        },
-        {
-          "id": "b",
-          "text": "The publish flush agent is broken for Content Fragments"
-        },
-        {
-          "id": "c",
-          "text": "/statfileslevel is set too high"
-        },
-        {
-          "id": "d",
-          "text": "The CDN ignores Dispatcher invalidation for JSON but not for HTML"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "Two kinds of fragment, two different results from the same action. Which one does AEM track back to the pages using it?",
-      "explain": "Adobe's Caching in AEMaaCS page: XFs get reverse-reference invalidation of consuming pages out of the box; publishing a CF invalidates only the CF path. To refresh referencing pages, invalidate them explicitly (Adobe prefers Sling Content Distribution from Author).",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's Caching in AEMaaCS page.",
-        "src": [
-          {
-            "t": "AEMaaCS: Caching",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/content-delivery/caching"
-          },
-          {
-            "t": "AEMaaCS: Replication",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/replication"
-          }
-        ]
-      },
-      "why": {
-        "b": "The XF publish worked the same day, so the invalidation path itself is working.",
-        "c": "/statfileslevel applies to CF and XF publishes alike, so it can't explain why one refreshed the pages and the other didn't.",
-        "d": "Invented rule: the CDN follows cache headers and TTL, not content type rules like this."
-      }
-    },
-    {
-      "id": "q88",
-      "section": "S5",
-      "type": "single",
-      "stem": "A Cloud Manager full-stack pipeline reports Code Coverage of 42%. Every other metric passes. The pipeline is now waiting.",
-      "q": "What's happening, and what can be done?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Coverage below 50% is an Important failure: the pipeline pauses until a Deployment Manager, Project Manager or Business Owner overrides or rejects it"
-        },
-        {
-          "id": "b",
-          "text": "It's a Critical failure: the pipeline has already failed"
-        },
-        {
-          "id": "c",
-          "text": "It's Info only; the wait is unrelated"
-        },
-        {
-          "id": "d",
-          "text": "Lower the threshold in the project's pom.xml and rerun"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "Cloud Manager has three tiers of failure. Which tier pauses instead of failing?",
-      "explain": "Adobe's Code Quality Testing page: Coverage below 50% is Important. Important failures pause the pipeline, and a Deployment Manager, Project Manager or Business Owner can override or reject. Critical metrics are Security below B and Reliability below D. Thresholds are fixed.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's Code Quality Testing page.",
-        "src": [
-          {
-            "t": "Cloud Manager: Code Quality Testing",
-            "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/test-results/code-quality-testing.html"
-          }
-        ]
-      },
-      "why": {
-        "b": "Critical is for Security below B and Reliability below D.",
-        "c": "Info metrics (duplicated lines, open issues, skipped tests) don't pause the pipeline.",
-        "d": "The thresholds aren't configurable."
-      }
-    },
-    {
-      "id": "q89",
-      "section": "S5",
-      "type": "single",
-      "stem": "An AEMaaCS deploy step fails. Under Tools → Deployment → Distribution the publish agent card is red, and the queue's first item shows an AccessDeniedException for the sling-distribution-importer user.",
-      "q": "What's the right fix?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Grant the needed permissions with repoinit (or fix the content that writes there), commit, and redeploy through the pipeline"
-        },
-        {
-          "id": "b",
-          "text": "Add sling-distribution-importer to administrators in the Felix console on publish"
-        },
-        {
-          "id": "c",
-          "text": "Restart the publish tier from Cloud Manager"
-        },
-        {
-          "id": "d",
-          "text": "Clear the queue and rerun the pipeline unchanged"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "The error names a user and a permission. On AEMaaCS, how do permissions change?",
-      "explain": "Adobe's AEMaaCS Replication page: a common blocked-queue cause is an AccessDeniedException for the sling-distribution-importer service user; fix it with repoinit ACLs or by fixing the content. The Cloud Manager FAQ also says to check the distribution queue when a deploy step fails.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEMaaCS Replication page and Cloud Manager FAQ.",
-        "src": [
-          {
-            "t": "AEMaaCS: Replication",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/replication"
-          },
-          {
-            "t": "Cloud Manager FAQ",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/faqs"
-          }
-        ]
-      },
-      "why": {
-        "b": "No Felix console on AEMaaCS publish, and admin rights for a service user aren't the documented fix.",
-        "c": "Restarting isn't a fix for a permission error, and isn't a customer action on AEMaaCS.",
-        "d": "Clearing the item removes the symptom; the same content will block again."
-      }
-    },
-    {
-      "id": "q90",
-      "section": "S5",
-      "type": "single",
-      "stem": "An /apps clientlib has allowProxy={Boolean}true. /etc.clientlibs/my-site/clientlibs/site.min.css returns 200 from publish on 4503, but 404 through the Dispatcher.",
-      "q": "What do you check next?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Whether the Dispatcher filter allows /etc.clientlibs/*"
-        },
-        {
-          "id": "b",
-          "text": "Set allowProxy to false so the file is served from /apps"
-        },
-        {
-          "id": "c",
-          "text": "Move the clientlib under /libs"
-        },
-        {
-          "id": "d",
-          "text": "Append ?debugClientLibs=true on the Dispatcher URL"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "Publish already serves the file through the proxy path. What between the browser and publish can turn it into a 404?",
-      "explain": "Adobe's clientlib page: allowProxy lets an /apps clientlib be served via /etc.clientlibs. Publish returning 200 proves that part works. Dispatcher returns 404 for requests its filter denies, so the remaining suspect is the filter.",
-      "audit": {
-        "ver": "partial",
-        "note": "Self-authored item, Nov 16, 2026. Each fact is verified (allowProxy behavior, 404 for filter denials); the diagnosis combining them is reasoning, not a quoted Adobe rule.",
-        "src": [
-          {
-            "t": "AEMaaCS: Client-Side Libraries",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/clientlibs"
-          },
-          {
-            "t": "Dispatcher: Configure AEM Dispatcher",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
-          }
-        ]
-      },
-      "why": {
-        "b": "/apps isn't readable on publish; allowProxy exists so you don't serve from /apps.",
-        "c": "/libs is Adobe's; you never put project code there.",
-        "d": "debugClientLibs splits the files for reading; it won't get past a filter denial."
-      }
-    },
-    {
-      "id": "q91",
-      "section": "S2",
-      "type": "single",
-      "stem": "A page component must render its child node 'cta' using the child's own component, but with an extra 'compact' selector so a different script of that component runs.",
-      "q": "Which HTL does that?",
-      "options": [
-        {
-          "id": "a",
-          "text": "<div data-sly-resource=\"${'cta' @ addSelectors='compact'}\"></div>"
-        },
-        {
-          "id": "b",
-          "text": "<div data-sly-include=\"${'cta' @ addSelectors='compact'}\"></div>"
-        },
-        {
-          "id": "c",
-          "text": "<div data-sly-use.cta=\"cta.compact\"></div>"
-        },
-        {
-          "id": "d",
-          "text": "<div data-sly-call=\"${cta @ selectors='compact'}\"></div>"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "You need another resource rendered by its own component. Which block statement dispatches a new request for a resource?",
-      "explain": "Per the HTL spec, data-sly-resource includes the result of rendering another resource (a new request), and supports addSelectors, removeSelectors, selectors, resourceType, appendPath and prependPath. data-sly-include runs a script against the current resource.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against the HTL specification.",
-        "src": [
-          {
-            "t": "HTL Specification (Adobe)",
-            "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-          }
-        ]
-      },
-      "why": {
-        "b": "data-sly-include runs a script on the same resource; it doesn't render the child as its own component.",
-        "c": "data-sly-use loads a model or helper object; it doesn't render a resource.",
-        "d": "data-sly-call invokes a data-sly-template, not a resource."
-      }
-    },
-    {
-      "id": "q92",
-      "section": "S2",
-      "type": "single",
-      "stem": "An author enters javascript:alert(1) in a teaser's link field. The HTL is <a href=\"${model.link}\">Read more</a>, with no context option.",
-      "q": "What does HTL output for the href value?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Nothing: the uri context is the default for href and outputs nothing when validation fails"
-        },
-        {
-          "id": "b",
-          "text": "The value unchanged, since the author entered it"
-        },
-        {
-          "id": "c",
-          "text": "The value HTML-escaped, so it's harmless text"
-        },
-        {
-          "id": "d",
-          "text": "A compile error for the whole script"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "HTL picks an escaping rule from where the expression sits. What rule applies to a link attribute, and what does it do with a bad URL?",
-      "explain": "The HTL spec makes uri the default display context for href, src, action and poster, and that context outputs nothing if the value fails validation. Only the unsafe context switches XSS protection off.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against the HTL specification.",
-        "src": [
-          {
-            "t": "HTL Specification (Adobe)",
-            "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
-          }
-        ]
-      },
-      "why": {
-        "b": "Outputting it unchanged would need context='unsafe'.",
-        "c": "Escaping for text isn't what the uri context does; it validates and drops invalid values.",
-        "d": "Context handling happens at render time; the script still compiles."
-      }
-    },
-    {
-      "id": "q93",
-      "section": "S2",
-      "type": "single",
-      "stem": "Java code starts a workflow programmatically by looking up the model by path. The model was built and synced in the model editor under /conf/global/settings/workflow/models/review.",
-      "q": "Which path should the code use to get the model?",
-      "options": [
-        {
-          "id": "a",
-          "text": "/var/workflow/models/review"
-        },
-        {
-          "id": "b",
-          "text": "/conf/global/settings/workflow/models/review"
-        },
-        {
-          "id": "c",
-          "text": "/etc/workflow/models/review"
-        },
-        {
-          "id": "d",
-          "text": "/libs/settings/workflow/models/review"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "Two copies of the model exist after a sync. Which one does the engine actually execute?",
-      "explain": "Adobe's workflow best practices: design-time models live in /conf, syncing generates the runtime copy in /var/workflow/models, and programmatic starts use the /var runtime path. /etc/workflow/models is legacy; /libs holds Adobe's out-of-the-box models.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's 6.5 Workflow Best Practices page.",
-        "src": [
-          {
-            "t": "AEM 6.5: Workflow Best Practices",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/extending-aem/extending-workflows/workflows-best-practices"
-          }
-        ]
-      },
-      "why": {
-        "b": "/conf is the design-time copy you edit; it isn't what runs.",
-        "c": "/etc/workflow/models is the legacy location.",
-        "d": "/libs holds Adobe's out-of-the-box models, not yours."
-      }
-    },
-    {
-      "id": "q94",
-      "section": "S2",
-      "type": "single",
-      "stem": "A DS component declares a mandatory @Reference to com.example.PriceService. No bundle in the environment provides that service.",
-      "q": "What state is the component in, and where do you confirm it on AEMaaCS?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Unsatisfied (not activated); the Developer Console's OSGi Components view shows the unsatisfied reference"
-        },
-        {
-          "id": "b",
-          "text": "Active with a null field; check aemerror for a NullPointerException"
-        },
-        {
-          "id": "c",
-          "text": "The whole bundle fails to install; check Cloud Manager build logs"
-        },
-        {
-          "id": "d",
-          "text": "Active but marked deprecated; check the Services tab"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "A component needs a service that doesn't exist. Can DS start it anyway?",
-      "explain": "Adobe's Developer Console page: OSGi Components lists active vs unsatisfied components and their unsatisfied references. Under Declarative Services, a component whose mandatory reference can't be satisfied isn't activated.",
-      "audit": {
-        "ver": "partial",
-        "note": "Self-authored item, Nov 16, 2026. The Developer Console behavior is verified on Adobe's page; the DS activation rule is from the OSGi DS model and wasn't re-checked on an Adobe page.",
-        "src": [
-          {
-            "t": "AEM Developer Console",
-            "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/aem-developer-console"
-          }
-        ]
-      },
-      "why": {
-        "b": "A mandatory reference isn't injected as null; the component just doesn't activate.",
-        "c": "Bundle installation doesn't depend on another service being present.",
-        "d": "Invented state; 'deprecated' isn't a DS component state."
-      }
-    },
-    {
-      "id": "q95",
-      "section": "S2",
-      "type": "single",
-      "stem": "A Sling Model adapted from SlingHttpServletRequest needs an instance of the project's PriceService OSGi service.",
-      "q": "Which annotation injects it?",
-      "options": [
-        {
-          "id": "a",
-          "text": "@OSGiService"
-        },
-        {
-          "id": "b",
-          "text": "@Reference"
-        },
-        {
-          "id": "c",
-          "text": "@ScriptVariable"
-        },
-        {
-          "id": "d",
-          "text": "@Self"
-        }
-      ],
-      "correct": [
-        "a"
-      ],
-      "plain": "Sling Models has its own injector for services. Which one is it?",
-      "explain": "The Sling Models docs list @OSGiService as the injector-specific annotation for OSGi services. @Reference belongs to Declarative Services components, @ScriptVariable injects scripting bindings, and @Self injects (or adapts) the adaptable itself.",
-      "audit": {
-        "ver": "verified",
-        "note": "Self-authored item, Nov 16, 2026. Checked against the Apache Sling Models documentation.",
-        "src": [
-          {
-            "t": "Apache Sling Models",
-            "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
-          }
-        ]
-      },
-      "why": {
-        "b": "@Reference is the DS annotation for OSGi components, not Sling Models.",
-        "c": "@ScriptVariable injects script bindings such as currentPage.",
-        "d": "@Self injects the adaptable or something adapted from it."
-      }
+    "why": {
+      "a": "Restarting isn't an evidence step, and customers don't restart AEMaaCS tiers.",
+      "c": "aemaccess and aemrequest record successful requests too; this request simply never reached AEM.",
+      "d": "Adobe documents the access and request logs as not configurable; there's no switch to turn them on."
     }
-  ];
+  },
+  {
+    "id": "q83",
+    "section": "S5",
+    "type": "single",
+    "stem": "A rewrite rule misbehaves only on the AEMaaCS stage environment. A developer wants trace-level rewrite logging there to watch each rule fire.",
+    "q": "What's the right approach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set REWRITE_LOG_LEVEL=trace in conf.d/variables/global.var, deploy to stage, and download aemhttpderror"
+      },
+      {
+        "id": "b",
+        "text": "Reproduce it locally with the Dispatcher SDK (DISP_RUN_MODE=stage) and raise REWRITE_LOG_LEVEL there"
+      },
+      {
+        "id": "c",
+        "text": "Download aemhttpderror from Cloud Manager with the 'trace' option selected for the stage environment"
+      },
+      {
+        "id": "d",
+        "text": "Raise the rewrite log level to trace in the Developer Console's Configurations tab for the stage pods"
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "plain": "The cloud caps how chatty the Dispatcher's logs can get. Where can you turn it all the way up?",
+    "explain": "Adobe's logging page says Dispatcher log levels in the cloud max out at debug (trace is local only) and that debugging rewrite rules in the cloud is not effectively possible; use the Dispatcher SDK. The SDK lets you simulate an environment with DISP_RUN_MODE and raise REWRITE_LOG_LEVEL.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEMaaCS Logging page and the Dispatcher tools validation/debug page.",
+      "src": [
+        {
+          "t": "AEMaaCS: Logging",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/logging"
+        },
+        {
+          "t": "AEMaaCS: Validating and debugging with Dispatcher tools",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/content-delivery/validation-debug"
+        }
+      ]
+    },
+    "why": {
+      "a": "Trace isn't available in the cloud; the maximum there is debug.",
+      "c": "Download Logs fetches what was logged; it can't change the level.",
+      "d": "The Developer Console is read-only and doesn't manage Dispatcher logging."
+    }
+  },
+  {
+    "id": "q84",
+    "section": "S5",
+    "type": "single",
+    "stem": "On AEMaaCS dev, GET /content/my-site/en.export.json should be answered by a servlet bound to the page resource type with the 'export' selector. Instead, the default JSON renderer answers.",
+    "q": "Which Developer Console tab tells you which servlet actually handles that request?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Servlets: enter path, selectors, extension and method to see resolution order"
+      },
+      {
+        "id": "b",
+        "text": "Repository: browse to the path and read its sling:resourceType property"
+      },
+      {
+        "id": "c",
+        "text": "Integrations: open the request's service credential to see which servlet uses it"
+      },
+      {
+        "id": "d",
+        "text": "Status Dumps → Oak definitions: find the definition registered for the path"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You want to ask the console 'who answers this exact URL?'. Which tab takes a URL's parts as input?",
+    "explain": "Adobe's Developer Console page: for a given path, selectors, extension and method, the Servlets tab lists the matching servlets in resolution order, so you can see which one won.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEM Developer Console page.",
+      "src": [
+        {
+          "t": "AEM Developer Console",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/aem-developer-console"
+        }
+      ]
+    },
+    "why": {
+      "b": "Repository opens the read-only repository browser; it doesn't resolve servlets.",
+      "c": "Integrations holds service credentials and developer tokens.",
+      "d": "Oak definitions list index definitions, not servlets."
+    }
+  },
+  {
+    "id": "q85",
+    "section": "S5",
+    "type": "multi",
+    "stem": "After a deploy to AEMaaCS dev, a new OSGi component never activates. The team suspects the bundle itself isn't resolving.",
+    "q": "Which TWO Developer Console views give the most direct evidence? (choose two)",
+    "options": [
+      {
+        "id": "a",
+        "text": "OSGi Bundles"
+      },
+      {
+        "id": "b",
+        "text": "Repository"
+      },
+      {
+        "id": "c",
+        "text": "Integrations"
+      },
+      {
+        "id": "d",
+        "text": "Configurations"
+      },
+      {
+        "id": "e",
+        "text": "Java Packages"
+      }
+    ],
+    "correct": [
+      "a",
+      "e"
+    ],
+    "plain": "If the bundle can't start, its components can't either. Which views show a bundle's state and the packages it couldn't import?",
+    "explain": "Adobe's Developer Console page: OSGi Bundles shows each bundle's actual state and its wired imports and exports; Java Packages explains why a bundle won't start (an unresolved import or a version mismatch). The documented fix is to match the AEM SDK API version or embed the dependency as an OSGi bundle.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEM Developer Console page.",
+      "src": [
+        {
+          "t": "AEM Developer Console",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/aem-developer-console"
+        }
+      ]
+    },
+    "why": {
+      "b": "Repository browses content, not OSGi wiring.",
+      "c": "Integrations is for credentials, not bundle resolution.",
+      "d": "Configurations shows whether a config exists; it won't explain a bundle that can't resolve."
+    }
+  },
+  {
+    "id": "q86",
+    "section": "S5",
+    "type": "single",
+    "stem": "With the Dispatcher SDK running on port 8080, /content/my-site/en/data.feed.json returns 404. The same URL returns 200 directly from the local publish on 4503.",
+    "q": "What's the best first step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run with DISP_LOG_LEVEL=Debug and find the 'Filter rejects' line and rule"
+      },
+      {
+        "id": "b",
+        "text": "Clear the browser cache and retry the URL in a private window to rule it out"
+      },
+      {
+        "id": "c",
+        "text": "Add an allow rule for /* so every request passes, then retest"
+      },
+      {
+        "id": "d",
+        "text": "Look for a 403 in the httpd access log, since filter blocks return 403"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "Publish has the content; the Dispatcher won't hand it over. What evidence tells you which rule said no?",
+    "explain": "Adobe's KB on filter blocks: capture the exact URL, check the Dispatcher log for 'Filter rejects' and note the rule, then fix with an explicit allow and confirm you haven't over-opened access. Denied requests return 404. The SDK raises verbosity with DISP_LOG_LEVEL=Debug.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's KB ka-34606, the Dispatcher configuration page and the Dispatcher tools page.",
+      "src": [
+        {
+          "t": "KB: Dispatcher filter rules blocking requests",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-34606"
+        },
+        {
+          "t": "Dispatcher: Configure AEM Dispatcher",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
+        },
+        {
+          "t": "AEMaaCS: Validating and debugging with Dispatcher tools",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/content-delivery/validation-debug"
+        }
+      ]
+    },
+    "why": {
+      "b": "Publish already serves it; the problem is server-side, not in the browser.",
+      "c": "Allowing everything is a change without evidence, and it over-opens access.",
+      "d": "Dispatcher filter blocks return 404, not 403."
+    }
+  },
+  {
+    "id": "q87",
+    "section": "S5",
+    "type": "single",
+    "stem": "On AEMaaCS, an author republishes a Content Fragment. Pages that show it through a fragment component keep the old text from the Dispatcher cache. Earlier that day, republishing an Experience Fragment refreshed every page that used it.",
+    "q": "What explains the difference?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only Experience Fragments invalidate referencing pages by default; a CF publish invalidates only itself"
+      },
+      {
+        "id": "b",
+        "text": "The CDN ignores Dispatcher invalidation for JSON responses but honors it for HTML responses"
+      },
+      {
+        "id": "c",
+        "text": "/statfileslevel is set too high, so the CF publish's .stat touch doesn't reach the page folders"
+      },
+      {
+        "id": "d",
+        "text": "The publish flush agent is broken for Content Fragments, so CF publishes never invalidate anything"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "Two kinds of fragment, two different results from the same action. Which one does AEM track back to the pages using it?",
+    "explain": "Adobe's Caching in AEMaaCS page: XFs get reverse-reference invalidation of consuming pages out of the box; publishing a CF invalidates only the CF path. To refresh referencing pages, invalidate them explicitly (Adobe prefers Sling Content Distribution from Author).",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's Caching in AEMaaCS page.",
+      "src": [
+        {
+          "t": "AEMaaCS: Caching",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/content-delivery/caching"
+        },
+        {
+          "t": "AEMaaCS: Replication",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/replication"
+        }
+      ]
+    },
+    "why": {
+      "b": "Invented rule: the CDN follows cache headers and TTL, not content type rules like this.",
+      "c": "/statfileslevel applies to CF and XF publishes alike, so it can't explain why one refreshed the pages and the other didn't.",
+      "d": "The XF publish worked the same day, so the invalidation path itself is working."
+    }
+  },
+  {
+    "id": "q88",
+    "section": "S5",
+    "type": "single",
+    "stem": "A Cloud Manager full-stack pipeline reports Code Coverage of 42%. Every other metric passes. The pipeline is now waiting.",
+    "q": "What's happening, and what can be done?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It's Info only; the wait is unrelated to coverage, and the pipeline will continue on its own"
+      },
+      {
+        "id": "b",
+        "text": "It's a Critical failure: the pipeline has already failed, and the run has to be started again"
+      },
+      {
+        "id": "c",
+        "text": "Coverage below 50% is Important: the run pauses until an authorized role overrides or rejects it"
+      },
+      {
+        "id": "d",
+        "text": "Lower the coverage threshold in the project's pom.xml to 40% and rerun the same pipeline"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "Cloud Manager has three tiers of failure. Which tier pauses instead of failing?",
+    "explain": "Adobe's Code Quality Testing page: Coverage below 50% is Important. Important failures pause the pipeline, and a Deployment Manager, Project Manager or Business Owner can override or reject. Critical metrics are Security below B and Reliability below D. Thresholds are fixed.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's Code Quality Testing page.",
+      "src": [
+        {
+          "t": "Cloud Manager: Code Quality Testing",
+          "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/test-results/code-quality-testing.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "Info metrics (duplicated lines, open issues, skipped tests) don't pause the pipeline.",
+      "b": "Critical is for Security below B and Reliability below D.",
+      "d": "The thresholds aren't configurable."
+    }
+  },
+  {
+    "id": "q89",
+    "section": "S5",
+    "type": "single",
+    "stem": "An AEMaaCS deploy step fails. Under Tools → Deployment → Distribution the publish agent card is red, and the queue's first item shows an AccessDeniedException for the sling-distribution-importer user.",
+    "q": "What's the right fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add sling-distribution-importer to administrators in the Felix console on publish"
+      },
+      {
+        "id": "b",
+        "text": "Restart the publish tier from Cloud Manager so the distribution agent reconnects"
+      },
+      {
+        "id": "c",
+        "text": "Grant the permissions with repoinit (or fix the content), commit, and redeploy"
+      },
+      {
+        "id": "d",
+        "text": "Clear the blocked item from the queue and rerun the pipeline with no code change"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "The error names a user and a permission. On AEMaaCS, how do permissions change?",
+    "explain": "Adobe's AEMaaCS Replication page: a common blocked-queue cause is an AccessDeniedException for the sling-distribution-importer service user; fix it with repoinit ACLs or by fixing the content. The Cloud Manager FAQ also says to check the distribution queue when a deploy step fails.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's AEMaaCS Replication page and Cloud Manager FAQ.",
+      "src": [
+        {
+          "t": "AEMaaCS: Replication",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/replication"
+        },
+        {
+          "t": "Cloud Manager FAQ",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/faqs"
+        }
+      ]
+    },
+    "why": {
+      "a": "No Felix console on AEMaaCS publish, and admin rights for a service user aren't the documented fix.",
+      "b": "Restarting isn't a fix for a permission error, and isn't a customer action on AEMaaCS.",
+      "d": "Clearing the item removes the symptom; the same content will block again."
+    }
+  },
+  {
+    "id": "q90",
+    "section": "S5",
+    "type": "single",
+    "stem": "An /apps clientlib has allowProxy={Boolean}true. /etc.clientlibs/my-site/clientlibs/site.min.css returns 200 from publish on 4503, but 404 through the Dispatcher.",
+    "q": "What do you check next?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whether the Dispatcher filter allows /etc.clientlibs/*"
+      },
+      {
+        "id": "b",
+        "text": "Append ?debugClientLibs=true on the Dispatcher URL"
+      },
+      {
+        "id": "c",
+        "text": "Move the clientlib under /libs"
+      },
+      {
+        "id": "d",
+        "text": "Set allowProxy to false so the file is served from /apps"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "Publish already serves the file through the proxy path. What between the browser and publish can turn it into a 404?",
+    "explain": "Adobe's clientlib page: allowProxy lets an /apps clientlib be served via /etc.clientlibs. Publish returning 200 proves that part works. Dispatcher returns 404 for requests its filter denies, so the remaining suspect is the filter.",
+    "audit": {
+      "ver": "partial",
+      "note": "Self-authored item, Nov 16, 2026. Each fact is verified (allowProxy behavior, 404 for filter denials); the diagnosis combining them is reasoning, not a quoted Adobe rule.",
+      "src": [
+        {
+          "t": "AEMaaCS: Client-Side Libraries",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/clientlibs"
+        },
+        {
+          "t": "Dispatcher: Configure AEM Dispatcher",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
+        }
+      ]
+    },
+    "why": {
+      "b": "debugClientLibs splits the files for reading; it won't get past a filter denial.",
+      "c": "/libs is Adobe's; you never put project code there.",
+      "d": "/apps isn't readable on publish; allowProxy exists so you don't serve from /apps."
+    }
+  },
+  {
+    "id": "q91",
+    "section": "S2",
+    "type": "single",
+    "stem": "A page component must render its child node 'cta' using the child's own component, but with an extra 'compact' selector so a different script of that component runs.",
+    "q": "Which HTL does that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "<div data-sly-resource=\"${'cta' @ addSelectors='compact'}\"></div>"
+      },
+      {
+        "id": "b",
+        "text": "<div data-sly-use.cta=\"cta.compact\"></div>"
+      },
+      {
+        "id": "c",
+        "text": "<div data-sly-include=\"${'cta' @ addSelectors='compact'}\"></div>"
+      },
+      {
+        "id": "d",
+        "text": "<div data-sly-call=\"${cta @ selectors='compact'}\"></div>"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "You need another resource rendered by its own component. Which block statement dispatches a new request for a resource?",
+    "explain": "Per the HTL spec, data-sly-resource includes the result of rendering another resource (a new request), and supports addSelectors, removeSelectors, selectors, resourceType, appendPath and prependPath. data-sly-include runs a script against the current resource.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against the HTL specification.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "b": "data-sly-use loads a model or helper object; it doesn't render a resource.",
+      "c": "data-sly-include runs a script on the same resource; it doesn't render the child as its own component.",
+      "d": "data-sly-call invokes a data-sly-template, not a resource."
+    }
+  },
+  {
+    "id": "q92",
+    "section": "S2",
+    "type": "single",
+    "stem": "An author enters javascript:alert(1) in a teaser's link field. The HTL is <a href=\"${model.link}\">Read more</a>, with no context option.",
+    "q": "What does HTL output for the href value?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A compile error for the whole script, reported in the AEM error log"
+      },
+      {
+        "id": "b",
+        "text": "The value unchanged, since the author entered it in a trusted dialog"
+      },
+      {
+        "id": "c",
+        "text": "The value HTML-escaped, so the script tags render as harmless text"
+      },
+      {
+        "id": "d",
+        "text": "Nothing: href defaults to the uri context, which drops invalid values"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "HTL picks an escaping rule from where the expression sits. What rule applies to a link attribute, and what does it do with a bad URL?",
+    "explain": "The HTL spec makes uri the default display context for href, src, action and poster, and that context outputs nothing if the value fails validation. Only the unsafe context switches XSS protection off.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against the HTL specification.",
+      "src": [
+        {
+          "t": "HTL Specification (Adobe)",
+          "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"
+        }
+      ]
+    },
+    "why": {
+      "a": "Context handling happens at render time; the script still compiles.",
+      "b": "Outputting it unchanged would need context='unsafe'.",
+      "c": "Escaping for text isn't what the uri context does; it validates and drops invalid values."
+    }
+  },
+  {
+    "id": "q93",
+    "section": "S2",
+    "type": "single",
+    "stem": "Java code starts a workflow programmatically by looking up the model by path. The model was built and synced in the model editor under /conf/global/settings/workflow/models/review.",
+    "q": "Which path should the code use to get the model?",
+    "options": [
+      {
+        "id": "a",
+        "text": "/var/workflow/models/review"
+      },
+      {
+        "id": "b",
+        "text": "/conf/global/settings/workflow/models/review"
+      },
+      {
+        "id": "c",
+        "text": "/etc/workflow/models/review"
+      },
+      {
+        "id": "d",
+        "text": "/libs/settings/workflow/models/review"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "plain": "Two copies of the model exist after a sync. Which one does the engine actually execute?",
+    "explain": "Adobe's workflow best practices: design-time models live in /conf, syncing generates the runtime copy in /var/workflow/models, and programmatic starts use the /var runtime path. /etc/workflow/models is legacy; /libs holds Adobe's out-of-the-box models.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against Adobe's 6.5 Workflow Best Practices page.",
+      "src": [
+        {
+          "t": "AEM 6.5: Workflow Best Practices",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/extending-aem/extending-workflows/workflows-best-practices"
+        }
+      ]
+    },
+    "why": {
+      "b": "/conf is the design-time copy you edit; it isn't what runs.",
+      "c": "/etc/workflow/models is the legacy location.",
+      "d": "/libs holds Adobe's out-of-the-box models, not yours."
+    }
+  },
+  {
+    "id": "q94",
+    "section": "S2",
+    "type": "single",
+    "stem": "A DS component declares a mandatory @Reference to com.example.PriceService. No bundle in the environment provides that service.",
+    "q": "What state is the component in, and where do you confirm it on AEMaaCS?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Active with a null field; check aemerror for a NullPointerException when it runs"
+      },
+      {
+        "id": "b",
+        "text": "The whole bundle fails to install; check the Cloud Manager build logs for it"
+      },
+      {
+        "id": "c",
+        "text": "Unsatisfied; the Developer Console's OSGi Components view shows the reference"
+      },
+      {
+        "id": "d",
+        "text": "Active but marked deprecated; check the Developer Console's OSGi Services tab"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "plain": "A component needs a service that doesn't exist. Can DS start it anyway?",
+    "explain": "Adobe's Developer Console page: OSGi Components lists active vs unsatisfied components and their unsatisfied references. Under Declarative Services, a component whose mandatory reference can't be satisfied isn't activated.",
+    "audit": {
+      "ver": "partial",
+      "note": "Self-authored item, Nov 16, 2026. The Developer Console behavior is verified on Adobe's page; the DS activation rule is from the OSGi DS model and wasn't re-checked on an Adobe page.",
+      "src": [
+        {
+          "t": "AEM Developer Console",
+          "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/aem-developer-console"
+        }
+      ]
+    },
+    "why": {
+      "a": "A mandatory reference isn't injected as null; the component just doesn't activate.",
+      "b": "Bundle installation doesn't depend on another service being present.",
+      "d": "Invented state; 'deprecated' isn't a DS component state."
+    }
+  },
+  {
+    "id": "q95",
+    "section": "S2",
+    "type": "single",
+    "stem": "A Sling Model adapted from SlingHttpServletRequest needs an instance of the project's PriceService OSGi service.",
+    "q": "Which annotation injects it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "@Self"
+      },
+      {
+        "id": "b",
+        "text": "@ScriptVariable"
+      },
+      {
+        "id": "c",
+        "text": "@Reference"
+      },
+      {
+        "id": "d",
+        "text": "@OSGiService"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "plain": "Sling Models has its own injector for services. Which one is it?",
+    "explain": "The Sling Models docs list @OSGiService as the injector-specific annotation for OSGi services. @Reference belongs to Declarative Services components, @ScriptVariable injects scripting bindings, and @Self injects (or adapts) the adaptable itself.",
+    "audit": {
+      "ver": "verified",
+      "note": "Self-authored item, Nov 16, 2026. Checked against the Apache Sling Models documentation.",
+      "src": [
+        {
+          "t": "Apache Sling Models",
+          "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"
+        }
+      ]
+    },
+    "why": {
+      "a": "@Self injects the adaptable or something adapted from it.",
+      "b": "@ScriptVariable injects script bindings such as currentPage.",
+      "c": "@Reference is the DS annotation for OSGi components, not Sling Models."
+    }
+  }
+];
   As.push(...FINAL_NEW_DRILLS);
   function SourceList({ src: sr }) {
     if (!sr || !sr.length) return null;

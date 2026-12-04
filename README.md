@@ -5,6 +5,11 @@ Installable as a PWA, works offline, and runs entirely client-side.
 
 ## What's in it
 
+> **Dec 4, 2026 — exam moved to Sun Dec 6, 1:00 PM CT.** Countdown, `/plan` header, P6 (now Dec 4–6:
+> last timed set Fri, wrong-answer review + system test Sat, light recall Sun), exam-ready checklist and
+> `/guide` exam facts all point at the new date. Cut-offs shift with it: name-mismatch ticket by 1:00 PM CT
+> Thu Dec 3, reschedule/cancel before 1:00 PM CT Sat Dec 5. Earlier notes below keep their original dates.
+
 > **Dec 1, 2026 — answer-cue fix.** `/drill` no longer leaks the answer: correct options were
 > mostly A (none were D) and usually the longest. Answer positions are now balanced per section, and
 > 188 option texts were evened out (correct answers trimmed, distractors given the same detail without

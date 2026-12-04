@@ -12161,7 +12161,7 @@ GET /graphql/execute.json/myproject/getArticleBySlug;slug=foo`,
     Sf = "aem-prep-console:";
   /* ===== Oct 14 2026 update: 6-week sprint to the exam ===== */
   var SPRINT_START_DEFAULT = "2026-11-16",
-    EXAM_TARGET = "2026-12-05",
+    EXAM_TARGET = "2026-12-06",
     OCT_SPs = [
       { n: 101, label: "W1", dates: "Oct 15–21", title: "Path map + Workflows (models, processes, launchers)", sections: ["S2", "S4"] },
       { n: 102, label: "W2", dates: "Oct 22–28", title: "HTL formatting + Sling Model injection", sections: ["S2"] },
@@ -12378,11 +12378,11 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
     SEC_TRUST = { S1: "none — memorized", S2: "medium — dropped to 68% despite repeats, a real gap", S3: "none — memorized", S4: "low — seen many times", S5: "low — multitasked; misses were rule-1 and log-table items" },
     READINESS = [
       { id: "r4", text: "≥80% first-attempt on new items overall, and ≥70% in S5 (Analyzing & Debugging)" },
-      { id: "r5", text: "Legal name on your Adobe profile matches your physical government ID (a fix needs a support ticket ≥72 h ahead: by 1:00 PM CT Wed Dec 2)" },
+      { id: "r5", text: "Legal name on your Adobe profile matches your physical government ID (a fix needs a support ticket ≥72 h ahead: by 1:00 PM CT Thu Dec 3)" },
       { id: "r6", text: "Profile time zone shows Central, so the exam reads 1:00 PM CT" },
       { id: "r7", text: "System test + Process Tracker run on the exam computer in Chrome or Edge; remote-sharing apps uninstalled" },
       { id: "r8", text: "Room ready: desk clear, external monitors unplugged, phone/watch/earbuds away, power plugged in, pop-up blocker off" },
-      { id: "r9", text: "Go/no-go decided before 1:00 PM CT Fri Dec 4 (reschedule or cancel needs >24 h)" },
+      { id: "r9", text: "Go/no-go decided before 1:00 PM CT Sat Dec 5 (reschedule or cancel needs >24 h)" },
     ],
     NEW_WEAK = [
       { id: "w7", text: "S5: pick the right log — error / access / request / audit", closed: !1 },
@@ -13973,7 +13973,7 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
       url: "https://certification.adobe.com/certification/sites-developer-professional-v2/1232?tab=certificate1",
       checked: "2026-11-16",
       facts: [
-        ["Your exam", "Sat Dec 5, 2026, 1:00 PM CT"],
+        ["Your exam", "Sun Dec 6, 2026, 1:00 PM CT (moved from Sat Dec 5)"],
         ["Time limit", "1 h 40 min (100 min)"],
         ["Questions", "50 scored, plus up to 10 unscored you can't tell apart (Adobe FAQ)"],
         ["Passing score", "32 / 50 (64%)"],
@@ -13981,7 +13981,7 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
         ["Format", "1-of-4 and 2+-of-5+; no guessing penalty (prep guide)"],
         ["Delivery", "online proctored, camera on, English only"],
         ["Cost", "$125"],
-        ["Reschedule/cancel", "more than 24 h ahead: before 1:00 PM CT Fri Dec 4"],
+        ["Reschedule/cancel", "more than 24 h ahead: before 1:00 PM CT Sat Dec 5"],
         ["Proctoring", "exam page: Excelsoft easyProctor; FAQ: Meazure Learning (follow your scheduling page; not Pearson VUE)"],
         ["Retakes", "24 h after a first fail; 15 days after later fails"],
         ["Prep course", "AEMSO-D200, certification.adobe.com/courses/1363"],
@@ -14199,7 +14199,7 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
     let done = READINESS.filter((r) => rd[r.id]).length;
     let routine = [
       ["10 min", "Core rules (/guide) + this phase's topics, without looking"],
-      ["15 min", "This phase's hands-on task (or a timed drill set on Dec 2–3)"],
+      ["15 min", "This phase's hands-on task (or a timed drill set on Dec 2–4)"],
       ["5 min", "Explain one question out loud, including why each wrong answer is wrong"],
     ];
     return h(
@@ -14208,7 +14208,7 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
       h(
         "div",
         { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 } },
-        h("h3", { style: { margin: 0, fontFamily: JET, fontSize: 13.5, color: f.green } }, "exam-ready by Fri Dec 4…"),
+        h("h3", { style: { margin: 0, fontFamily: JET, fontSize: 13.5, color: f.green } }, "exam-ready by Sat Dec 5…"),
         h("span", { style: { fontFamily: MONO, fontSize: 12, color: done === READINESS.length ? f.green : f.dim } }, `${done}/${READINESS.length}`),
       ),
       h(
@@ -14263,7 +14263,7 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
       h(
         "p",
         { style: { margin: "12px 0 0", fontSize: 12.5, color: f.dim, fontFamily: SANS, lineHeight: 1.5 } },
-        "Exam: Sat Dec 5, 1:00 PM CT, online proctored. Adobe's exam page: 100 minutes, passing score 32/50; Adobe's FAQ says up to 10 unscored items, so plan for up to 60 (~1.6 min each). Thanksgiving (Nov 26–27): 30–45 min review only. No new topics after Thu Dec 3.",
+        "Exam: Sun Dec 6, 1:00 PM CT, online proctored. Adobe's exam page: 100 minutes, passing score 32/50; Adobe's FAQ says up to 10 unscored items, so plan for up to 60 (~1.6 min each). Thanksgiving (Nov 26–27): 30–45 min review only. No new topics after Fri Dec 4.",
       ),
     );
   }
@@ -14642,8 +14642,8 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
   var AUDIT_DATE = "2026-10-18",
     WEEK_SOURCES = {"101": [{"t": "AEM: Creating Workflow Models", "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/extending-aem/extending-workflows/workflows-models.html?lang=en"}, {"t": "Custom Process Step (tutorial)", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/forms/adaptive-forms/custom-process-step-aem-workflow"}, {"t": "AEM: Starting Workflows (launchers)", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-64/administering/operations/workflows-starting"}, {"t": "AEMaaCS: Administering Workflow Instances", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/workflows-administering"}], "102": [{"t": "HTL Specification (Adobe)", "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"}, {"t": "Apache Sling: HTL Scripting Engine", "u": "https://sling.apache.org/documentation/bundles/scripting/scripting-htl.html"}, {"t": "Apache Sling Models", "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"}, {"t": "Sling Models @ValueMapValue javadoc", "u": "https://sling.apache.org/apidocs/sling14/org/apache/sling/models/annotations/injectorspecific/ValueMapValue.html"}], "103": [{"t": "AEM: Editable Page Templates", "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/platform/templates/page-templates-editable.html?lang=en"}, {"t": "Using Core Components", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"}, {"t": "AEMaaCS: Style System", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/authoring/page-editor/style-system"}], "104": [{"t": "AEMaaCS: Debugging using logs", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/logs"}, {"t": "KB: Examples of request.log analysis", "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-21309"}, {"t": "KB: Enabling and Managing Audit Logs", "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-24740"}, {"t": "Dispatcher: Configure AEM Dispatcher", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"}, {"t": "Dispatcher: Invalidate Cached Pages", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/page-invalidate"}, {"t": "KB: Dispatcher filter rules blocking requests", "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-34606"}, {"t": "Debugging AEMaaCS with the Developer Console", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-as-a-cloud-service/developer-console"}, {"t": "Debugging AEM SDK: OSGi web console", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-sdk/osgi-web-consoles"}, {"t": "AEMaaCS: Client-Side Libraries", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/clientlibs"}], "105": [{"t": "AEM 6.5: Oak Queries and Indexing", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/queries-and-indexing"}, {"t": "AEMaaCS: Content Search and Indexing", "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/operations/indexing.html?lang=en"}, {"t": "AEM 6.5: Troubleshooting Replication", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/troubleshoot-rep"}, {"t": "AEMaaCS: Replication", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/replication"}, {"t": "AEM 6.5: Offloading Jobs", "u": "https://experienceleague.adobe.com/docs/experience-manager-65/deploying/configuring/offloading.html?lang=en"}, {"t": "AEM 6.5: Troubleshooting Slow Queries", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/bestpractices/troubleshooting-slow-queries"}], "1": [{"t": "Apache Sling: URL to Script Resolution", "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/the-sling-engine/url-to-script-resolution.html"}, {"t": "AEMaaCS: Sling Resource Merger", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/sling-resource-merger"}], "2": [{"t": "Dispatcher: Configure AEM Dispatcher", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"}, {"t": "Dispatcher: Invalidate Cached Pages", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/page-invalidate"}, {"t": "AEMaaCS: Replication", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/operations/replication"}], "3": [{"t": "AEMaaCS: Configuring OSGi", "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/implementing/deploying/configuring-osgi.html"}, {"t": "Debugging AEM SDK: OSGi web console", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/debugging/debugging-aem-sdk/osgi-web-consoles"}], "4": [{"t": "Apache Sling Models", "u": "https://svn.apache.org/repos/infra/websites/production/sling/content/documentation/bundles/models.html"}, {"t": "Sling Models @ValueMapValue javadoc", "u": "https://sling.apache.org/apidocs/sling14/org/apache/sling/models/annotations/injectorspecific/ValueMapValue.html"}, {"t": "AEMaaCS: Enabling JSON Export", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/full-stack/components-templates/enabling-json-exporter"}], "5": [{"t": "HTL Specification (Adobe)", "u": "https://github.com/adobe/htl-spec/blob/master/SPECIFICATION.md"}], "6": [{"t": "Using Core Components", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/get-started/using"}, {"t": "AEM: Editable Page Templates", "u": "https://experienceleague.adobe.com/docs/experience-manager-65/developing/platform/templates/page-templates-editable.html?lang=en"}, {"t": "AEMaaCS: Style System", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/authoring/page-editor/style-system"}, {"t": "Extend a Core Component (tutorial)", "u": "https://experienceleague.adobe.com/docs/experience-manager-learn/spa-react-tutorial/extend-component.html?lang=en"}], "7": [{"t": "Content Fragments and Experience Fragments", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/sites/content-fragments/understand-content-fragments-and-experience-fragments"}, {"t": "AEMaaCS: Customizing Content Fragments (API)", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/configuring-and-extending/content-fragments-customizing"}, {"t": "AEMaaCS: Multi Site Manager and Live Copy", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/sites/administering/reusing-content/msm/overview"}, {"t": "Custom Process Step (tutorial)", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/forms/adaptive-forms/custom-process-step-aem-workflow"}], "8": [{"t": "Using the AEM Project Archetype", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/using"}, {"t": "Apache Sling: Repository Initialization", "u": "https://sling.apache.org/documentation/bundles/repository-initialization.html"}, {"t": "AEMaaCS: Service Users (tutorial)", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/developing/advanced/service-users"}, {"t": "Cloud Manager: Code Quality Testing", "u": "https://experienceleague.adobe.com/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/test-results/code-quality-testing.html"}, {"t": "AEMaaCS: Deploying Your Code", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/deploy-code"}], "9": [{"t": "KB: Examples of request.log analysis", "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-21309"}, {"t": "KB: Enabling and Managing Audit Logs", "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-24740"}, {"t": "Dispatcher: Configure AEM Dispatcher", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"}, {"t": "KB: Dispatcher filter rules blocking requests", "u": "https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-34606"}, {"t": "AEM 6.5: Troubleshooting Replication", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/troubleshoot-rep"}, {"t": "AEM 6.5: Oak Queries and Indexing", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/queries-and-indexing"}, {"t": "AEM 6.5: Offloading Jobs", "u": "https://experienceleague.adobe.com/docs/experience-manager-65/deploying/configuring/offloading.html?lang=en"}], "10": [{"t": "WKND tutorial: Unit Testing", "u": "https://experienceleague.adobe.com/docs/experience-manager-learn/getting-started-wknd-tutorial-develop/project-archetype/unit-testing.html?lang=en"}, {"t": "AEMaaCS: Persisted GraphQL queries", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/headless/graphql-api/persisted-queries"}, {"t": "Map SPA components to AEM components", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/getting-started-with-aem-headless/spa-editor/react/map-components"}, {"t": "AEMaaCS: SPA Editor Deprecation", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/hybrid/spa-editor-deprecation"}, {"t": "AEM 6.5: Troubleshooting Slow Queries", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/bestpractices/troubleshooting-slow-queries"}, {"t": "AEMaaCS: Internationalizing UI Strings", "u": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/configuring-and-extending/internationalization/dev"}, {"t": "Apache Sling: i18n support", "u": "https://sling.apache.org/documentation/bundles/internationalization-support-i18n.html"}]},
     WEEK_NOTES = {"106": "Study guidance only; no technical claims to source.", "6": "Default CSS Classes wasn't on the Style System page checked.", "9": "stdout.log isn't described on the Adobe pages checked."};
-  /* ===== Nov 16 2026: final sprint to the Dec 5 exam (1:00 PM CT) ===== */
-  var EXAM_AT = "2026-12-05T13:00:00-06:00",
+  /* ===== Nov 16 2026: final sprint to the Dec 6 exam (1:00 PM CT; moved from Dec 5 on Dec 4) ===== */
+  var EXAM_AT = "2026-12-06T13:00:00-06:00",
     PHASE_STARTS = [0, 4, 7, 12, 15, 18],
     SPs = [
       { n: 201, label: "P1", dates: "Nov 16–19", title: "S5 · Which log, which console (logs, Developer Console, web console)", sections: ["S5", "S1"] },
@@ -14651,7 +14651,7 @@ OFFICIAL PRACTICE EXAM (retired as a score Oct 22)
       { n: 203, label: "P3", dates: "Nov 23–27", title: "S2 · HTL, Sling Models, OSGi, servlets (Nov 26–27: 30–45 min review only)", sections: ["S2"] },
       { n: 204, label: "P4", dates: "Nov 28–30", title: "S2/S4 · Workflows, templates, CF vs XF, replication, queries", sections: ["S2", "S4"] },
       { n: 205, label: "P5", dates: "Dec 1–3", title: "S1/S3/S4 refresh + timed novel sets (last new content Dec 3)", sections: ["S1", "S3", "S4"] },
-      { n: 206, label: "P6", dates: "Dec 4–5", title: "Taper, logistics, exam day", sections: ["S1", "S2", "S3", "S4", "S5"] },
+      { n: 206, label: "P6", dates: "Dec 4–6", title: "Last timed set, taper, logistics, exam day", sections: ["S1", "S2", "S3", "S4", "S5"] },
     ],
     FINAL_SMs = {
       201: {
@@ -14823,14 +14823,14 @@ Quality gates (fixed, not configurable)
       },
       206: {
         mechanism:
-          "No new topics in the last 48 hours. Fri Dec 4: wrong-answer review only (Drill this phase serves the items you've missed), system test, room prep. Sat Dec 5: 20–30 minutes of light recall on the core rules, then seated and logged in by 12:30 PM CT; the proctor starts at 1:00 PM CT. The exam is 100 minutes; Adobe's FAQ says it may include up to 10 unscored questions you can't tell apart, so plan for up to 60 items. First pass at about 1.3 minutes each finishes near minute 75; use the rest for flagged items and make sure nothing is blank. Elimination order: drop tools that don't exist in the stated environment (Felix console, CRXDE write or Package Manager on AEMaaCS prod); drop invented names (made-up logs, config.qa, 403 for a filter block); between two real tools, 'first step' wording wants the most specific read-only diagnostic and 'how to fix' wording wants a change through Git and the pipeline.",
+          "Fri Dec 4: one last timed mixed set, then write why each miss was wrong. No new topics in the last 48 hours. Sat Dec 5: wrong-answer review only (Drill this phase serves the items you've missed), system test, room prep. Sun Dec 6: 20–30 minutes of light recall on the core rules, then seated and logged in by 12:30 PM CT; the proctor starts at 1:00 PM CT. The exam is 100 minutes; Adobe's FAQ says it may include up to 10 unscored questions you can't tell apart, so plan for up to 60 items. First pass at about 1.3 minutes each finishes near minute 75; use the rest for flagged items and make sure nothing is blank. Elimination order: drop tools that don't exist in the stated environment (Felix console, CRXDE write or Package Manager on AEMaaCS prod); drop invented names (made-up logs, config.qa, 403 for a filter block); between two real tools, 'first step' wording wants the most specific read-only diagnostic and 'how to fix' wording wants a change through Git and the pipeline.",
         analogy:
           "Race-week taper: you don't add mileage the week of the race. The fitness is already built; the job now is to show up rested and execute the plan.",
-        artifact: `Wed Dec 2  · 1:00 PM CT  last day for a name-mismatch support ticket (≥72 h)
-Fri Dec 4  · before 1:00 PM CT  last chance to reschedule or cancel (>24 h)
+        artifact: `Thu Dec 3  · 1:00 PM CT  last day for a name-mismatch support ticket (≥72 h)
+Sat Dec 5  · before 1:00 PM CT  last chance to reschedule or cancel (>24 h)
            · system test + Process Tracker (Chrome or Edge), time zone = Central
            · 30 min: wrong-answer review only
-Sat Dec 5  · 20–30 min light recall, no new topics
+Sun Dec 6  · 20–30 min light recall, no new topics
            · 12:30 PM CT seated, logged in, physical ID on the desk
            · 1:00 PM CT  proctor starts the session
 Pacing     · up to 60 items / 100 min → ~1.3 min first pass, done ≈ min 75
@@ -14840,7 +14840,7 @@ Pacing     · up to 60 items / 100 min → ~1.3 min first pass, done ≈ min 75
         handsOn:
           "No lab. Run Adobe's system test on the exam computer, uninstall remote-sharing apps, unplug external monitors, and clear the desk (no papers, phone, watch or earbuds).",
         takeaways: [
-          "Reschedule/cancel only more than 24 h ahead: before 1:00 PM CT Fri Dec 4",
+          "Reschedule/cancel only more than 24 h ahead: before 1:00 PM CT Sat Dec 5",
           "Physical government ID matching your legal name; no digital copies",
           "Up to 60 items in 100 min: ~1.3 min first pass, flag and move on, no blanks",
           "Eliminate: tools missing in that environment → invented names → 'first step' = most specific read-only check",
@@ -14898,7 +14898,7 @@ Pacing     · up to 60 items / 100 min → ~1.3 min first pass, done ≈ min 75
         { q: "How does repoinit ship?", a: "As an OSGi factory config: org.apache.sling.jcr.repoinit.RepositoryInitializer~<name>.cfg.json." },
       ],
       206: [
-        { q: "What's the reschedule/cancel cut-off?", a: "More than 24 hours ahead: before 1:00 PM CT Fri Dec 4." },
+        { q: "What's the reschedule/cancel cut-off?", a: "More than 24 hours ahead: before 1:00 PM CT Sat Dec 5." },
         { q: "Pacing plan for up to 60 items in 100 minutes?", a: "~1.3 min first pass (done near minute 75), second pass on flagged items, last 5 minutes: no blanks." },
         { q: "Three elimination moves, in order?", a: "Drop tools missing in that environment, drop invented names, then 'first step' = most specific read-only diagnostic." },
         { q: "ID rule?", a: "Physical government ID that matches your legal name; digital copies aren't allowed." },
@@ -16046,7 +16046,7 @@ Pacing     · up to 60 items / 100 min → ~1.3 min first pass, done ≈ min 75
           me,
           { style: { padding: "14px 18px" } },
           i.default.createElement("div", { style: { fontFamily: "'JetBrains Mono', monospace", fontSize: 15, color: f.text, fontWeight: 700 } }, "Phase ", Math.min(n, 6), " of 6", daysLeft > 1 ? ` \xB7 exam in ${daysLeft} days` : daysLeft === 1 ? " \xB7 exam tomorrow" : daysLeft === 0 ? " \xB7 exam today" : ""),
-          i.default.createElement("div", { style: { fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 12.5, color: f.dim, marginTop: 3 } }, "Exam: Sat Dec 5, 1:00 PM CT \xB7 online proctored \xB7 seated by 12:30"),
+          i.default.createElement("div", { style: { fontFamily: "'IBM Plex Sans', sans-serif", fontSize: 12.5, color: f.dim, marginTop: 3 } }, "Exam: Sun Dec 6, 1:00 PM CT \xB7 online proctored \xB7 seated by 12:30"),
         ),
         i.default.createElement(
           me,
@@ -16113,7 +16113,7 @@ Pacing     · up to 60 items / 100 min → ~1.3 min first pass, done ≈ min 75
               Math.max(1, l),
               " \xB7 Phase ",
               n,
-              " of 6 \xB7 final sprint to Dec 5",
+              " of 6 \xB7 final sprint to Dec 6",
             ),
             i.default.createElement(
               "div",
@@ -17900,7 +17900,7 @@ Pacing     · up to 60 items / 100 min → ~1.3 min first pass, done ≈ min 75
       M = Object.values(r).filter((P) => P === "done").length,
       A = Zp(h),
       T = If(h) + 1,
-      H = `day ${Math.max(1, T)} \xB7 phase ${A} of 6 \xB7 exam Dec 5, 1:00 PM CT`;
+      H = `day ${Math.max(1, T)} \xB7 phase ${A} of 6 \xB7 exam Dec 6, 1:00 PM CT`;
     return i.default.createElement(
       "div",
       {
